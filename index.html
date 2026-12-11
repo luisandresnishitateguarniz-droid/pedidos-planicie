@@ -167,7 +167,7 @@ const CFG=Object.assign({catalogo:'',api:''},window.PG||{});
 const FASES=["Gastos Generales","Elaboración de Proyecto","Otros","Obras Provisionales Y Obras Preliminares","Trazo y Replanteo en Edificios","Seguridad, Orden y Limpieza","Excavacion, Carguio, Eliminacion y Relleno","Sostenimiento","Concreto - Subestructura","Encofrado - Subestructura","Acero - Subestructura","Concreto - Superestructura","Encofrado - Superestructura","Acero - Superestructura","Muros y Tabiqueria de albañileria","Tabiqueria de sistema seco (Drywall)","Tarrajeo interior edificio","Tarrajeo exterior edificio","Contrapisos y Nivelación de Pisos","Enchape de pisos y zócalos","Pintura Interior","Pintura y emporre Exterior","Aceros Inox y cristales","Carpinteria Metalica","Carpinteria de Madera","Carpinteria de Melamine","Encimeras de Piedra sinterizada o similar","Equipamiento interior y exterior","Limpieza fina y final","Electricas Interiores casco","Electricas Interiores acabado","Electricas Exteriores","Sanitarias Interiores casco","Sanitarias Interiores acabado","Equipamiento de CB y ACI","Transporte vertical - Horizontal de obra"];
 const UNIDADES=["UND","KG","M","ML","M2","M3","BLS","SACO","VAR","CAJA","ROLLO","PAR","PAQ","JGO","KIT","GLN","BALDE","CILINDRO","PLANCHA","BARRA","TON","CIENTO","GLB","HH","HORAS","VIAJE"];
 const PERSONAL=[['Juan Julio Castillo Paredes','Gerente de proyecto'],['Yosip Eduardo Torres Manotupa','Residente de obra'],['Daniel Leoncio Lozano Guillen','Ingeniero de campo'],['Cintya Tamara Vela Arevalo','Ingeniero SSOMA'],['Luis Andrés Nishitate Guarniz','Ingeniero de Calidad'],['Stefanny Quiroga Valdivia','Ingeniero OT']].map(([n,c])=>n+' ('+c+')');
-const EDI=['Edificio A – Inspira','Edificio B – Ilumina','Áreas comunes y exteriores','Obras provisionales / almacén','General de obra'];
+const EDI=['Edificio A – Inspira','Edificio B – Ilumina','Áreas comunes y exteriores','Obras provisionales','General de obra'];
 const NIV=['Sótano 1','Semisótano',...Array.from({length:15},(_,i)=>'Piso '+(i+1)),'Azotea','Todos los niveles'];
 const SEC=['Sector S1','Sector S2','Sector S3','Sector S4','Núcleo (ascensor y escalera)','Todo el nivel'];
 const PRI=['Alta','Media','Baja'];
@@ -190,12 +190,22 @@ $('fFase').innerHTML=opt(FASES,'Elegir fase…');
 $('fEdi').innerHTML=opt(EDI,'Edificio o zona…');$('fNiv').innerHTML=opt(NIV,'Nivel…');$('fSec').innerHTML=opt(SEC,'Sector…');
 const DETS=['Placas','Columnas','Vigas','Losa / techo','Escalera','Caja de ascensor','Cisterna y cuarto de bombas','Muros y tabiquería','Fachada','Departamentos','Pasadizos y hall','Estacionamientos','Azotea / cuarto de máquinas','Instalaciones eléctricas','Instalaciones sanitarias','Cerco perimétrico','Almacén','Oficinas de obra','Vestuarios y SSHH'];
 const OBSS=['Entregar en almacén de obra','Entregar directo en el frente de trabajo','Para vaciado programado','Urgente: frente parado sin el material','Reposición de stock de almacén','Requiere ficha técnica o certificado de calidad','Enviar muestra para aprobación','Coordinar entrega con el almacenero','Coordinar con el residente antes de comprar'];
-$('fDetS').innerHTML=opt(DETS,'Elemento o zona…');$('fObsS').innerHTML=opt(OBSS,'Elegir observación…');
+const PROV=['Oficinas – Residencia','Oficinas – Acabados','Oficinas – SSOMA','Big room / zona de reuniones','Oficina de ventas','Comedor','Vestuarios y SSHH','Lockers de obra','SSHH damas','SSHH varones','Almacén de casco','Almacén de acabados','Contenedores de almacén','Banco de fierreros','Descarga de acero','Taller de soldadura provisional','Zona de agregados','Poza de curado','Pozo de agua y tanques','Biodigestor','Residuos sólidos temporales','Vigilancia e ingreso principal','Ingreso secundario','Estacionamientos staff','Estacionamientos obreros','Circulación vehicular y giro de mixers','Patio','Cerco perimétrico','Postes, luminarias y tableros'];
+if(S.edi==='Obras provisionales / almacén')S.edi='Obras provisionales';
+const isProv=()=>S.edi==='Obras provisionales';
+function detList(){
+  const p=isProv();
+  $('fNiv').hidden=$('fSec').hidden=p;
+  if(p){S.niv='';S.sec='';$('fNiv').value='';$('fSec').value=''}
+  const l=p?PROV:DETS;if(S.detS&&!l.includes(S.detS))S.detS='';
+  $('fDetS').innerHTML=opt(l,p?'Zona del layout de obras provisionales…':'Elemento o zona…');$('fDetS').value=S.detS||'';
+}$('fObsS').innerHTML=opt(OBSS,'Elegir observación…');
 const F={fNum:'num',fSol:'sol',fEdi:'edi',fNiv:'niv',fSec:'sec',fDet:'det',fDetS:'detS',fObsS:'obsS',fFase:'fase',fPri:'pri',fFec:'fec',fObra:'obra',fObs:'obs',fTel:'tel'};
 for(const id in F){$(id).value=S[F[id]]??'';$(id).addEventListener(/SELECT/.test($(id).tagName)?'change':'input',e=>{S[F[id]]=id==='fNum'?(parseInt(e.target.value)||''):e.target.value;save();head();out()})}
 $('fSolS').innerHTML=opt(PERSONAL,'Elegir solicitante…')+'<option value="__otro">Otro (escribir)</option>';
 {const k=PERSONAL.includes(S.sol);$('fSolS').value=k?S.sol:(S.sol?'__otro':'');$('fSol').hidden=k||!S.sol}
 $('fSolS').addEventListener('change',e=>{const v=e.target.value;if(v==='__otro'){S.sol=$('fSol').value='';$('fSol').hidden=false;$('fSol').focus()}else{S.sol=v;$('fSol').hidden=true}save();head();out()});
+detList();$('fEdi').addEventListener('change',()=>{detList();save();head();out()});
 $('dat').open=!S.sol||!S.edi;
 if(!CFG.catalogo)$('reCat').hidden=true;
 if(CFG.api){$('fNum').readOnly=true;$('numNote').hidden=false}
