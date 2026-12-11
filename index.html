@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Requerimientos Planicie del Golf</title>
+<meta name="claude:search" content="Formulario móvil para armar requerimientos de materiales de obra a partir de un catálogo de insumos con búsqueda. Se eligen insumos, cantidades, unidades y fases, se completan los datos del pedido y se envía el pedido ya formateado por WhatsApp o se copia para pegarlo en Excel. Parece un vale de pedido de almacén con una barra inferior verde para enviar.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f2428">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pedidos PG">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de obra, directa y legible con guantes y sol.
+   IDEA: el vale de pedido de almacén: talonario numerado, renglones con cantidad y unidad.
+   PICTURE: la lista del pedido misma, con el número de pedido grande como sello.
+   COLOUR and TYPE: carbón #1f2428 + naranja seguridad #ff6a13, verde WhatsApp solo para enviar; Barlow Condensed + Barlow.
+   LAYOUT: una columna; cabecera sello, datos plegables, buscador, renglones, barra fija de envío. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#121416);--card:light-dark(#fff,#1c1f22);--ink:light-dark(#1f2428,#eceae6);--mute:light-dark(#646b70,#9aa1a6);--line:light-dark(#dedad3,#2f3438);--acc:#ff6a13;--acc2:light-dark(#c94a00,#ff8a45);--head:#1f2428;--wa:#1faa59;--wa2:#168a47}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+header{background:var(--head);color:#f4f2ee;padding:18px max(4vw,16px) 22px;border-bottom:6px solid var(--acc)}
+.hw{max-width:760px;margin:auto;display:flex;gap:14px;align-items:flex-end;justify-content:space-between}
+.co{font-size:13px;letter-spacing:.02em;color:#c9ccce}
+h1{font-size:clamp(30px,7vw,42px);text-wrap:balance}
+.stamp{flex:none;border:2px solid var(--acc);border-radius:10px;padding:6px 12px 4px;text-align:center;transform:rotate(-3deg)}
+.stamp small{display:block;font-size:13px;color:#ffb48a}.stamp .num{font-size:36px;color:#fff}
+main{max-width:760px;margin:auto;padding:0 max(4vw,12px)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:16px 0;padding:14px}
+h2{font-size:24px;margin-bottom:10px}
+summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary h2{margin:0}summary .sm{color:var(--mute);font-size:14px;flex:1;text-align:right}
+summary::after{content:"▾";font-size:18px;color:var(--mute)}details[open] summary::after{content:"▴"}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:8px}
+.full{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:3px}
+input,select,textarea{width:100%;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:light-dark(#fbfaf8,#15181a);border:1.5px solid var(--line);border-radius:10px;padding:10px 11px;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button,.btn{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pri{background:var(--acc);border-color:var(--acc);color:#1a0e05}
+.srch{position:sticky;top:0;z-index:5;background:var(--card);padding-bottom:6px}
+.srch input{font-size:17px;padding-left:40px;background:light-dark(#fbfaf8,#15181a) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23888' stroke-width='2.2'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='m13 13 5 5'/%3E%3C/svg%3E") 12px 50%/20px no-repeat}
+.hint{font-size:14px;color:var(--mute);margin:6px 2px}
+.res{list-style:none;margin:6px 0 0;padding:0}
+.res li{display:flex;gap:10px;align-items:center;padding:8px 2px;border-top:1px solid var(--line)}
+.res .d{flex:1}.res .d b{font-weight:500;display:block;line-height:1.3}
+.meta{font-size:13px;color:var(--mute)}
+.add{flex:none;width:44px;height:44px;padding:0;font-size:24px;border-radius:50%}
+.add.on{background:var(--acc);border-color:var(--acc);color:#1a0e05;font-size:15px}
+.items{list-style:none;margin:0;padding:0;counter-reset:n}
+.it{border-top:1.5px dashed var(--line);padding:12px 0;display:grid;grid-template-columns:30px minmax(0,1fr) 44px;gap:4px 10px;counter-increment:n}
+.it:first-child{border-top:0}
+.it::before{content:counter(n);font:700 22px "Barlow Condensed",sans-serif;color:var(--acc2)}
+.it .t{font-weight:600;line-height:1.3}
+.it .row{grid-column:2/4;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.6fr);gap:8px}
+.it .row2{grid-column:2/4}
+.it input,.it select{min-height:42px;padding:8px 9px}
+.qty{font-weight:600;text-align:right}
+.del{width:44px;padding:0;color:var(--mute);font-size:20px}
+.empty{text-align:center;color:var(--mute);padding:20px 8px}
+.empty .num{font-size:26px;color:var(--ink);margin-bottom:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;background:light-dark(#f6f4f0,#15181a);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:340px;overflow:auto;margin:8px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--head);padding:10px max(4vw,12px) calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #0003}
+.bw{max-width:760px;margin:auto;display:flex;gap:10px;align-items:center}
+.bar .c{color:#f4f2ee;font-size:14px;line-height:1.2;flex:none}.bar .c b{font:700 24px "Barlow Condensed",sans-serif;display:block}
+.wa{flex:1;background:var(--wa);border-color:var(--wa);color:#fff;font-size:17px;min-height:50px}
+.wa:hover{background:var(--wa2)}.wa[aria-disabled=true]{opacity:.45;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute);margin:10px 2px 0}
+@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.it .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.it .row .fs{grid-column:1/-1}.stamp .num{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="hw">
+  <div><div class="co">MC DESARROLLADORA INMOBILIARIA · RUC 20601214726</div><h1>Requerimiento de materiales</h1><div class="co">Proyecto Planicie del Golf</div></div>
+  <div class="stamp"><small>Pedido</small><span class="num" id="stN">15</span></div>
+</div></header>
+<main>
+<section><details id="dat">
+  <summary><h2>Datos del pedido</h2><span class="sm" id="datS"></span></summary>
+  <div class="grid">
+    <div><label for="fNum">N° de pedido</label><input id="fNum" type="number" inputmode="numeric" min="1"></div>
+    <div><label for="fSolS">Solicitante</label><select id="fSolS"></select><input id="fSol" autocomplete="name" placeholder="Nombre y cargo" style="margin-top:6px" hidden aria-label="Otro solicitante"></div>
+    <div><label for="fFre">Frente / sector</label><input id="fFre" placeholder="Ej. Sótano 2, sector 3"></div>
+    <div><label for="fFase">Fase por defecto</label><select id="fFase"></select></div>
+    <div><label for="fFec">Fecha de pedido</label><input id="fFec" type="date"></div>
+    <div><label for="fObra">Requerido en obra</label><input id="fObra" type="date"></div>
+    <div class="full"><label for="fObs">Observaciones generales</label><textarea id="fObs" placeholder="Prioridad, punto de entrega, contacto en obra…"></textarea></div>
+    <div class="full"><label for="fTel">WhatsApp de logística (opcional)</label><input id="fTel" type="tel" inputmode="tel" placeholder="51 9XX XXX XXX"><div class="note">Con número, el pedido se abre en ese chat. Sin número, WhatsApp te deja elegir el contacto o grupo.</div></div>
+  </div>
+</details></section>
+
+<section>
+  <h2>Buscar insumo</h2>
+  <div class="srch"><input id="q" type="search" placeholder="Cemento, alambre, PVC 1/2, código…" autocomplete="off" aria-label="Buscar insumo"></div>
+  <div class="hint" id="qh">Cargando catálogo de insumos…</div>
+  <ul class="res" id="res"></ul>
+  <div class="tools"><button id="otro" type="button">+ Material no listado</button></div>
+</section>
+
+<section>
+  <h2 id="pedT">Pedido 15</h2>
+  <ul class="items" id="its"></ul>
+  <div class="tools">
+    <button id="bPrev" type="button">Ver mensaje</button>
+    <button id="bCopy" type="button">Copiar texto</button>
+    <button id="bXls" type="button">Copiar para Excel</button>
+    <button id="bNew" type="button">Nuevo pedido</button>
+  </div>
+  <pre id="prev" hidden></pre>
+  <div class="note">“Copiar para Excel” copia las filas con las columnas de la hoja SEMANA (pedido, material, cantidad, unidad, fase, comentario, referencia). Pégalas desde la columna B.</div>
+</section>
+<p class="note" style="margin:0 4px 20px">Solicitantes: personal del formato de reconocimiento de firmas (MC-PG-SIG-CAL-FO-002). Catálogo: pestaña INSUMOS del control de requerimientos (1 783 insumos). La unidad se sugiere según pedidos anteriores; revísala antes de enviar. El pedido en curso se guarda solo en este celular.</p>
+</main>
+
+<div class="bar"><div class="bw">
+  <div class="c"><b id="cnt">0</b>ítems</div>
+  <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar por WhatsApp</a>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const FASES=["Gastos Generales","Elaboración de Proyecto","Otros","Obras Provisionales Y Obras Preliminares","Trazo y Replanteo en Edificios","Seguridad, Orden y Limpieza","Excavacion, Carguio, Eliminacion y Relleno","Sostenimiento","Concreto - Subestructura","Encofrado - Subestructura","Acero - Subestructura","Concreto - Superestructura","Encofrado - Superestructura","Acero - Superestructura","Muros y Tabiqueria de albañileria","Tabiqueria de sistema seco (Drywall)","Tarrajeo interior edificio","Tarrajeo exterior edificio","Contrapisos y Nivelación de Pisos","Enchape de pisos y zócalos","Pintura Interior","Pintura y emporre Exterior","Aceros Inox y cristales","Carpinteria Metalica","Carpinteria de Madera","Carpinteria de Melamine","Encimeras de Piedra sinterizada o similar","Equipamiento interior y exterior","Limpieza fina y final","Electricas Interiores casco","Electricas Interiores acabado","Electricas Exteriores","Sanitarias Interiores casco","Sanitarias Interiores acabado","Equipamiento de CB y ACI","Transporte vertical - Horizontal de obra"];
+const UNIDADES=["UND","KG","M","ML","M2","M3","BLS","SACO","VAR","CAJA","ROLLO","PAR","PAQ","JGO","KIT","GLN","BALDE","CILINDRO","PLANCHA","BARRA","TON","CIENTO","GLB","HH","HORAS","VIAJE"];
+const PERSONAL=[['Juan Julio Castillo Paredes','Gerente de proyecto'],['Yosip Eduardo Torres Manotupa','Residente de obra'],['Daniel Leoncio Lozano Guillen','Ingeniero de campo'],['Cintya Tamara Vela Arevalo','Ingeniero SSOMA'],['Luis Andrés Nishitate Guarniz','Ingeniero de Calidad'],['Stefanny Quiroga Valdivia','Ingeniero OT']].map(([n,c])=>n+' ('+c+')');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/""/g,'"');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=v=>{if(!v)return'';const[y,m,d]=v.split('-');return d+'/'+m+'/'+y};
+const KEY='pg-req-v1';
+let CAT=[],IDX=[];
+let S={num:15,sol:'',fre:'',fase:'',fec:today(),obra:'',obs:'',tel:'',items:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+$('fFase').innerHTML='<option value="">Elegir fase…</option>'+FASES.map(f=>`<option>${esc(f)}</option>`).join('');
+const F={fNum:'num',fSol:'sol',fFre:'fre',fFase:'fase',fFec:'fec',fObra:'obra',fObs:'obs',fTel:'tel'};
+for(const id in F){$(id).value=S[F[id]]??'';$(id).addEventListener('input',e=>{S[F[id]]=id==='fNum'?(parseInt(e.target.value)||''):e.target.value;save();head();out()})}
+$('fSolS').innerHTML='<option value="">Elegir solicitante…</option>'+PERSONAL.map(p=>`<option>${esc(p)}</option>`).join('')+'<option value="__otro">Otro (escribir)</option>';
+const solSync=()=>{const k=PERSONAL.includes(S.sol);$('fSolS').value=k?S.sol:(S.sol?'__otro':'');$('fSol').hidden=k||!S.sol&&$('fSolS').value!=='__otro'};
+solSync();
+$('fSolS').addEventListener('change',e=>{const v=e.target.value;if(v==='__otro'){S.sol=$('fSol').value='';$('fSol').hidden=false;$('fSol').focus()}else{S.sol=v;$('fSol').hidden=true}save();head();out()});
+$('dat').open=!S.sol;
+
+const pnum=()=>'PEDIDO '+String(S.num||'').padStart(2,'0');
+function head(){
+  $('stN').textContent=String(S.num||'–').padStart(2,'0');
+  $('pedT').textContent='Pedido '+String(S.num||'–').padStart(2,'0');
+  $('datS').textContent=[S.sol,S.fre].filter(Boolean).join(' · ')||'Completa solicitante y frente';
+}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+// ---- búsqueda
+function search(){
+  const q=norm($('q').value.trim());
+  if(!CAT.length)return;
+  if(!q){$('res').innerHTML='';$('qh').textContent='Escribe parte del nombre o el código. Ej.: "pvc 1/2", "alambre 16", "100015".';return}
+  const tk=q.split(/\s+/);
+  const hits=[];
+  for(let i=0;i<CAT.length&&hits.length<60;i++){const s=IDX[i];if(tk.every(t=>s.includes(t)))hits.push(i)}
+  $('qh').textContent=hits.length?(hits.length>=60?'Primeros 60 resultados: afina la búsqueda.':hits.length+' resultado'+(hits.length>1?'s':'')):'Sin resultados. Usa “Material no listado” para escribirlo a mano.';
+  const inP=new Set(S.items.map(x=>x.cod).filter(Boolean));
+  $('res').innerHTML=hits.map(i=>{const[c,d,u,s]=CAT[i];const on=inP.has(c);
+    return `<li><div class="d"><b>${esc(d)}</b><span class="meta">Cód. ${esc(c)}${u?' · '+esc(u):''}${s!=null?' · Saldo kardex '+esc(s):''}</span></div><button class="add${on?' on':''}" data-i="${i}" type="button" aria-label="${on?'Ya en el pedido':'Agregar'} ${esc(d)}">${on?'✓':'+'}</button></li>`}).join('');
+}
+$('q').addEventListener('input',search);
+$('res').addEventListener('click',e=>{
+  const b=e.target.closest('.add');if(!b)return;
+  const[c,d,u]=CAT[+b.dataset.i];
+  const ex=S.items.findIndex(x=>x.cod===c);
+  if(ex>=0){focusQty(ex);return}
+  S.items.push({cod:c,desc:d,qty:'',und:u||'UND',fase:'',com:'',ref:''});
+  save();render();search();focusQty(S.items.length-1);toast('Agregado al pedido');
+});
+$('otro').addEventListener('click',()=>{
+  const t=$('q').value.trim().toUpperCase();
+  S.items.push({cod:'',desc:t,qty:'',und:'UND',fase:'',com:'',ref:'',libre:1});
+  save();render();const r=$('its').lastElementChild;r&&r.querySelector('[data-k=desc]')?.focus();
+});
+function focusQty(i){const el=$('its').children[i]?.querySelector('[data-k=qty]');if(el){el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});el.focus({preventScroll:true})}}
+
+// ---- renglones
+const uopts=u=>{const l=UNIDADES.includes(u)?UNIDADES:[u,...UNIDADES];return l.map(x=>`<option${x===u?' selected':''}>${esc(x)}</option>`).join('')};
+const fopts=f=>'<option value="">Fase del pedido</option>'+FASES.map(x=>`<option${x===f?' selected':''}>${esc(x)}</option>`).join('');
+function render(){
+  $('its').innerHTML=S.items.length?S.items.map((x,i)=>`<li class="it" data-i="${i}">
+    ${x.libre?`<input class="t" data-k="desc" value="${esc(x.desc)}" placeholder="Descripción del material" aria-label="Descripción">`:`<div class="t">${esc(x.desc)}<div class="meta">Cód. ${esc(x.cod)}</div></div>`}
+    <button class="del" data-del="${i}" type="button" aria-label="Quitar">✕</button>
+    <div class="row">
+      <input class="qty" data-k="qty" type="number" inputmode="decimal" min="0" step="any" placeholder="Cant." value="${esc(x.qty)}" aria-label="Cantidad">
+      <select data-k="und" aria-label="Unidad">${uopts(x.und)}</select>
+      <select class="fs" data-k="fase" aria-label="Fase">${fopts(x.fase)}</select>
+    </div>
+    <div class="row2"><input data-k="com" value="${esc(x.com)}" placeholder="Comentario (uso, medidas, referencia…)" aria-label="Comentario"></div>
+  </li>`).join(''):`<li class="empty"><div class="num">Pedido vacío</div>Busca un insumo arriba y toca <b>+</b> para agregarlo.</li>`;
+  out();
+}
+$('its').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.closest('.it').dataset.i;S.items[i][k]=e.target.value;save();out()});
+$('its').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const it=S.items.splice(+b.dataset.del,1)[0];save();render();search();toast('Quitado: '+(it.desc||'ítem').slice(0,30))});
+
+// ---- salida
+const fmtQ=q=>{const n=parseFloat(String(q).replace(',','.'));return isNaN(n)?'':String(n)};
+function msg(){
+  const L=['*REQUERIMIENTO DE MATERIALES*','MC DESARROLLADORA INMOBILIARIA','Proyecto: Planicie del Golf','','*'+pnum()+'*'];
+  L.push('Fecha de pedido: '+fdate(S.fec));
+  if(S.obra)L.push('Requerido en obra: '+fdate(S.obra));
+  if(S.sol)L.push('Solicitante: '+S.sol);
+  if(S.fre)L.push('Frente / sector: '+S.fre);
+  if(S.fase)L.push('Fase: '+S.fase);
+  L.push('');
+  S.items.forEach((x,i)=>{
+    L.push((i+1)+'. '+(x.desc||'(sin descripción)').toUpperCase());
+    L.push('   Cant.: *'+(fmtQ(x.qty)||'—')+' '+x.und+'*'+(x.cod?' · Cód. '+x.cod:''));
+    if(x.fase&&x.fase!==S.fase)L.push('   Fase: '+x.fase);
+    if(x.com)L.push('   Obs.: '+x.com);
+  });
+  L.push('','Total: '+S.items.length+' ítem'+(S.items.length===1?'':'s'));
+  if(S.obs)L.push('Observaciones: '+S.obs);
+  return L.join('\n');
+}
+function tsv(){
+  const c=s=>String(s??'').replace(/[\t\n\r]+/g,' ');
+  return S.items.map(x=>[pnum(),(x.desc||'').toUpperCase(),fmtQ(x.qty),x.und,x.fase||S.fase,[x.com,S.fre&&'Frente: '+S.fre].filter(Boolean).join(' · '),'',''].map(c).join('\t')).join('\n');
+}
+function out(){
+  const n=S.items.length;$('cnt').textContent=n;
+  const tel=String(S.tel||'').replace(/\D/g,'');
+  const a=$('wa');
+  a.href='https://wa.me/'+tel+'?text='+encodeURIComponent(msg());
+  a.setAttribute('aria-disabled',n?'false':'true');
+  if(!$('prev').hidden)$('prev').textContent=msg();
+}
+$('wa').addEventListener('click',e=>{
+  const sinQ=S.items.filter(x=>!fmtQ(x.qty)).length;
+  if(sinQ&&!$('wa').dataset.ok){e.preventDefault();$('wa').dataset.ok=1;toast(sinQ+' ítem(s) sin cantidad. Toca otra vez para enviar igual.');setTimeout(()=>delete $('wa').dataset.ok,4000)}
+});
+$('bPrev').addEventListener('click',()=>{const p=$('prev');p.hidden=!p.hidden;$('bPrev').textContent=p.hidden?'Ver mensaje':'Ocultar mensaje';out()});
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){const p=$('prev');p.hidden=false;p.textContent=t;const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selecciona y copia el texto')}}
+$('bCopy').addEventListener('click',()=>copy(msg(),'Mensaje copiado'));
+$('bXls').addEventListener('click',()=>S.items.length?copy(tsv(),'Filas copiadas: pégalas desde la columna B'):toast('El pedido está vacío'));
+$('bNew').addEventListener('click',()=>{
+  const b=$('bNew');
+  if(S.items.length&&!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro? Toca de nuevo';setTimeout(()=>{delete b.dataset.ok;b.textContent='Nuevo pedido'},4000);return}
+  delete b.dataset.ok;b.textContent='Nuevo pedido';
+  S.num=(parseInt(S.num)||0)+1;S.items=[];S.obs='';S.obra='';S.fec=today();
+  $('fNum').value=S.num;$('fObs').value='';$('fObra').value='';$('fFec').value=S.fec;
+  save();head();render();search();toast('Pedido '+String(S.num).padStart(2,'0')+' listo');
+});
+
+head();render();
+fetch('insumos.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  CAT=d;IDX=d.map(x=>norm(x[0]+' '+x[1]));
+  $('qh').textContent=d.length.toLocaleString('es-PE')+' insumos. Escribe parte del nombre o el código.';
+  search();
+}).catch(()=>{$('qh').textContent='No se pudo cargar el catálogo. Puedes agregar materiales con “Material no listado”.'});
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
