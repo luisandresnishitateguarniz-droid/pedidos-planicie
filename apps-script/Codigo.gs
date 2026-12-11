@@ -5,7 +5,7 @@
  * Aplicación web, Ejecutar como: Yo, Quién tiene acceso: Cualquier persona. Copiar la URL /exec.
  */
 const HOJA = 'PEDIDOS';
-const ULTIMO_PEDIDO_INICIAL = 14; // último pedido registrado antes de usar la app
+const ULTIMO_PEDIDO_INICIAL = 0; // la app envía como mínimo el último PEDIDO del Excel de Dropbox + 1
 const COLS = ['PEDIDO','N°','FECHA REGISTRO','FECHA PEDIDO','REQUERIDO EN OBRA','SOLICITANTE','EDIFICIO / ZONA','NIVEL','SECTOR','DETALLE FRENTE',
   'ITEM','CÓDIGO','MATERIAL','CANTIDAD','UNIDAD','FASE','PRIORIDAD','COMENTARIO','OBSERVACIONES GENERALES','ESTADO'];
 
@@ -43,7 +43,7 @@ function pedidos_(max) {
 }
 
 function doGet(e) {
-  try { return json_({ ok: true, siguiente: ultimo_() + 1, pedidos: pedidos_(30) }); }
+  try { return json_({ ok: true, siguiente: Math.max(ultimo_() + 1, Number(e.parameter.minimo) || 0), pedidos: pedidos_(30) }); }
   catch (err) { return json_({ ok: false, error: String(err) }); }
 }
 
@@ -53,7 +53,7 @@ function doPost(e) {
     lock.waitLock(20000);
     const p = JSON.parse(e.postData.contents);
     if (!p.items || !p.items.length) return json_({ ok: false, error: 'Pedido sin ítems' });
-    const num = ultimo_() + 1, ahora = new Date();
+    const num = Math.max(ultimo_() + 1, Number(p.minimo) || 0), ahora = new Date();
     const filas = p.items.map((x, i) => ['PEDIDO ' + String(num).padStart(2, '0'), num, ahora, p.fec || '', p.obra || '', p.sol || '', p.edi || '', p.niv || '', p.sec || '', p.det || '',
       i + 1, x.cod || '', String(x.desc || '').toUpperCase(), x.qty === '' ? '' : Number(x.qty), x.und || '', x.fase || p.fase || '', x.pri || 'Media', x.com || '', p.obs || '', 'SOLICITADO']);
     const sh = hoja_();

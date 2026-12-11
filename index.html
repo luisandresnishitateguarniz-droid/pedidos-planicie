@@ -176,7 +176,7 @@ const fdate=v=>{if(!v)return'';const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})
 const pad=n=>String(n||'–').padStart(2,'0');
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const KEY='pg-req-v1';
-let CAT=[],IDX=[],UNITS={};
+let CAT=[],IDX=[],UNITS={},XMAX=LS.get('pg-xmax',0),SRVN=0;
 let S=Object.assign({num:15,sol:'',edi:'',niv:'',sec:'',det:'',fase:'',pri:'Media',fec:today(),obra:'',obs:'',tel:'',items:[]},LS.get(KEY,{}));
 if(S.fre&&!S.det){S.det=S.fre;delete S.fre}
 S.items.forEach(x=>{if(!x.pri)x.pri=S.pri||'Media'});
@@ -208,6 +208,9 @@ function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{c
 async function fromDropbox(){
   const [buf]=await Promise.all([fetch(dbx(CFG.catalogo),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer()}),loadXLSX()]);
   const wb=XLSX.read(buf,{type:'array'});
+  let mx=0;
+  for(const n of wb.SheetNames){const ws=wb.Sheets[n];for(const k in ws){if(k[0]==='!')continue;const v=ws[k]&&ws[k].v;if(typeof v==='string'){const m=v.trim().match(/^PEDIDO\s*N?°?\s*0*(\d{1,4})$/i);if(m)mx=Math.max(mx,+m[1])}}}
+  if(mx){XMAX=mx;LS.set('pg-xmax',mx);applyNum()}
   const sn=wb.SheetNames.find(n=>/insumo/i.test(n))||wb.SheetNames[0];
   const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true});
   const hi=rows.findIndex(r=>r&&r.some(c=>norm(c||'').trim()==='descripcion'));
@@ -345,7 +348,7 @@ $('wa').addEventListener('click',async e=>{
   delete $('wa').dataset.ok;
   const P=snap();sending=true;$('wa').textContent='Registrando…';
   try{
-    if(CFG.api){const j=await api(null,P);P.num=j.num;S.num=j.num+1}
+    if(CFG.api){P.minimo=XMAX+1;const j=await api(null,P);P.num=j.num;S.num=j.num+1;SRVN=S.num}
     else S.num=(parseInt(S.num)||0)+1;
   }catch(err){sending=false;$('wa').textContent='Registrar y enviar por WhatsApp';toast('No se pudo registrar (sin conexión). Intenta de nuevo.');return}
   P.reg=new Date().toISOString();P.estado='SOLICITADO';
@@ -365,10 +368,16 @@ function showHist(){
   $('hist').innerHTML=L.length?L.slice(0,30).map((P,i)=>`<li><span class="num">${esc(pad(P.num))}</span><div class="d"><b>${esc(String(P.sol||'').replace(/ \(.*\)$/,''))}</b> · ${esc(fdate(P.fec))}<br><span class="meta">${esc(frente(P)||'Sin frente')} · ${P.items.length} ítem${P.items.length===1?'':'s'}</span> <span class="st">${esc(P.estado||'SOLICITADO')}</span></div><button class="add" data-h="${i}" type="button" aria-label="Reenviar pedido ${esc(pad(P.num))} por WhatsApp" title="Reenviar">↗</button></li>`).join(''):'<li class="empty">Aún no hay pedidos registrados.</li>';
 }
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const P=(SRV||HIST)[+b.dataset.h];if(P)location.href=waUrl(P)});
+function applyNum(){
+  if(!CFG.api&&!XMAX)return;
+  const n=Math.max(SRVN||0,XMAX+1,CFG.api?0:(parseInt(S.num)||0));
+  S.num=n;$('fNum').value=n;save();head();out();
+  if(CFG.api&&SRVN)$('sync').textContent='Registro conectado · siguiente pedido '+pad(n)+(XMAX?' (último en el Excel: '+pad(XMAX)+')':'');
+}
 async function sync(){
   if(!CFG.api){showHist();return}
   $('sync').textContent='Conectando con el registro…';
-  try{const j=await api({action:'estado'});SRV=j.pedidos||[];S.num=j.siguiente;$('fNum').value=S.num;save();head();out();$('sync').textContent='Registro conectado · siguiente pedido '+pad(j.siguiente)}
+  try{const j=await api({action:'estado',minimo:XMAX+1});SRV=j.pedidos||[];SRVN=j.siguiente;applyNum()}
   catch(e){$('sync').textContent='Sin conexión con el registro: el número se asignará al enviar.'}
   showHist();
 }
