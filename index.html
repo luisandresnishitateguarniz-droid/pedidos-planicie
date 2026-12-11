@@ -227,7 +227,7 @@ async function loadCat(force){
   if(CFG.catalogo){
     const c=LS.get('pg-cat',null);
     if(c&&!force)setCat(c.d,'Catálogo de Dropbox guardado el '+c.t+'. Buscando cambios…');
-    try{const d=await fromDropbox();const t=new Date().toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'});LS.set('pg-cat',{d,t});setCat(d,'Catálogo leído del Excel de Dropbox el '+t+'.');return}
+    try{const d=await fromDropbox();const t=new Date().toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'});LS.set('pg-cat',{d,t});setCat(d,'Catálogo leído del Excel de Dropbox: '+t);return}
     catch(e){if(c){$('src').textContent='Sin conexión con Dropbox: se usa el catálogo guardado el '+c.t+'.';if(force)setCat(c.d,$('src').textContent);return}}
   }
   if(base.length)setCat(base,CFG.catalogo?'No se pudo leer Dropbox: se usa el catálogo incluido en la app.':'Catálogo incluido en la app (pestaña INSUMOS).');
