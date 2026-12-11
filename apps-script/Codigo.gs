@@ -5,8 +5,8 @@
  * Aplicación web, Ejecutar como: Yo, Quién tiene acceso: Cualquier persona. Copiar la URL /exec.
  */
 const HOJA = 'PEDIDOS';
-const CLAVE_ANULAR = '2026'; // cámbiala: clave que se pide en la app para anular un pedido
-const ULTIMO_PEDIDO_INICIAL = 0; // la app envía como mínimo el último PEDIDO del Excel de Dropbox + 1
+const CLAVE_ANULAR = '2026'; // cámbiala: clave que se pide en la app para eliminar un pedido
+const ULTIMO_PEDIDO_INICIAL = 14; // piso de la numeración; la app además envía el último PEDIDO del Excel de Dropbox + 1
 const COLS = ['PEDIDO','N°','FECHA REGISTRO','FECHA PEDIDO','REQUERIDO EN OBRA','SOLICITANTE','EDIFICIO / ZONA','NIVEL','SECTOR','DETALLE FRENTE',
   'ITEM','CÓDIGO','MATERIAL','CANTIDAD','UNIDAD','FASE','PRIORIDAD','COMENTARIO','OBSERVACIONES GENERALES','ESTADO'];
 
@@ -27,6 +27,14 @@ function ultimo_() {
   const v = sh.getRange(2, 2, n - 1, 1).getValues().map(r => Number(r[0]) || 0);
   return Math.max(ULTIMO_PEDIDO_INICIAL, ...v);
 }
+// Siguiente número: el menor libre desde el mínimo. Un pedido eliminado deja su número libre y se reutiliza.
+function siguiente_(minimo) {
+  const sh = hoja_(), n = sh.getLastRow();
+  const usados = new Set(n < 2 ? [] : sh.getRange(2, 2, n - 1, 1).getValues().map(r => Number(r[0])).filter(Boolean));
+  let k = Math.max(ULTIMO_PEDIDO_INICIAL + 1, Number(minimo) || 0);
+  while (usados.has(k)) k++;
+  return k;
+}
 const fecha_ = v => v instanceof Date ? Utilities.formatDate(v, 'America/Lima', 'yyyy-MM-dd') : String(v || '');
 
 function pedidos_(max) {
@@ -44,7 +52,7 @@ function pedidos_(max) {
 }
 
 function doGet(e) {
-  try { return json_({ ok: true, siguiente: Math.max(ultimo_() + 1, Number(e.parameter.minimo) || 0), pedidos: pedidos_(30) }); }
+  try { return json_({ ok: true, siguiente: siguiente_(e.parameter.minimo), pedidos: pedidos_(30) }); }
   catch (err) { return json_({ ok: false, error: String(err) }); }
 }
 
@@ -59,12 +67,12 @@ function doPost(e) {
       if (n < 2) return json_({ ok: false, error: 'Pedido no encontrado' });
       const nums = sh.getRange(2, 2, n - 1, 1).getValues();
       let c = 0;
-      nums.forEach((r, i) => { if (Number(r[0]) === Number(p.num)) { sh.getRange(i + 2, COLS.length).setValue('ANULADO'); c++; } });
+      for (let i = nums.length - 1; i >= 0; i--) if (Number(nums[i][0]) === Number(p.num)) { sh.deleteRow(i + 2); c++; }
       SpreadsheetApp.flush();
-      return c ? json_({ ok: true, anuladas: c }) : json_({ ok: false, error: 'Pedido no encontrado' });
+      return c ? json_({ ok: true, eliminadas: c }) : json_({ ok: false, error: 'Pedido no encontrado' });
     }
     if (!p.items || !p.items.length) return json_({ ok: false, error: 'Pedido sin ítems' });
-    const num = Math.max(ultimo_() + 1, Number(p.minimo) || 0), ahora = new Date();
+    const num = siguiente_(p.minimo), ahora = new Date();
     const filas = p.items.map((x, i) => ['PEDIDO ' + String(num).padStart(2, '0'), num, ahora, p.fec || '', p.obra || '', p.sol || '', p.edi || '', p.niv || '', p.sec || '', p.det || '',
       i + 1, x.cod || '', String(x.desc || '').toUpperCase(), x.qty === '' ? '' : Number(x.qty), x.und || '', x.fase || p.fase || '', x.pri || 'Media', x.com || '', p.obs || '', 'SOLICITADO']);
     const sh = hoja_();

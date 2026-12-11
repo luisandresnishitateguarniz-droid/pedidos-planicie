@@ -386,8 +386,8 @@ function showHist(){
   $('hh').textContent=CFG.api?(SRV?'Últimos pedidos registrados por todo el equipo.':'Mostrando los pedidos enviados desde este celular.'):'Pedidos enviados desde este celular.';
   $('hist').innerHTML=L.length?L.slice(0,30).map((P,i)=>{const an=String(P.estado||'').toUpperCase()==='ANULADO';
     return `<li class="${an?'anu':''}" data-li="${i}"><span class="num">${esc(pad(P.num))}</span><div class="d"><b>${esc(String(P.sol||'').replace(/ \(.*\)$/,''))}</b> · ${esc(fdate(P.fec))}<br><span class="meta">${esc(frente(P)||'Sin frente')} · ${P.items.length} ítem${P.items.length===1?'':'s'}</span> <span class="st">${esc(P.estado||'SOLICITADO')}</span>
-    <div class="anf" hidden><input type="password" inputmode="numeric" placeholder="Clave para anular" aria-label="Clave para anular" autocomplete="off"><button type="button" class="pri" data-ok="${i}">Anular</button><button type="button" data-no="${i}">Cancelar</button></div></div>
-    ${an?'':`<button class="add" data-h="${i}" type="button" aria-label="Reenviar pedido ${esc(pad(P.num))} por WhatsApp" title="Reenviar">↗</button><button class="add del2" data-x="${i}" type="button" aria-label="Anular pedido ${esc(pad(P.num))}" title="Anular">🗑</button>`}</li>`}).join(''):'<li class="empty">Aún no hay pedidos registrados.</li>';
+    <div class="anf" hidden><input type="password" inputmode="numeric" placeholder="Clave para eliminar" aria-label="Clave para eliminar" autocomplete="off"><button type="button" class="pri" data-ok="${i}">Eliminar</button><button type="button" data-no="${i}">Cancelar</button></div></div>
+    ${an?'':`<button class="add" data-h="${i}" type="button" aria-label="Reenviar pedido ${esc(pad(P.num))} por WhatsApp" title="Reenviar">↗</button><button class="add del2" data-x="${i}" type="button" aria-label="Eliminar pedido ${esc(pad(P.num))}" title="Eliminar">🗑</button>`}</li>`}).join(''):'<li class="empty">Aún no hay pedidos registrados.</li>';
 }
 $('hist').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const L=SRV||HIST;
@@ -397,11 +397,11 @@ $('hist').addEventListener('click',async e=>{
   if(t.dataset.no!=null){f.hidden=true;return}
   if(t.dataset.ok!=null){
     const P=L[+t.dataset.ok];if(!P)return;
-    if(!CFG.api){HIST.splice(+t.dataset.ok,1);LS.set('pg-hist',HIST);showHist();toast('Pedido '+pad(P.num)+' eliminado de este celular');return}
+    if(!CFG.api){HIST.splice(+t.dataset.ok,1);LS.set('pg-hist',HIST);if(P.num===(parseInt(S.num)||0)-1){S.num=P.num;$('fNum').value=S.num;save();head();out()}showHist();toast('Pedido '+pad(P.num)+' eliminado');return}
     const clave=f.querySelector('input').value.trim();if(!clave){toast('Ingresa la clave');return}
-    t.disabled=true;t.textContent='Anulando…';
-    try{await api(null,{accion:'anular',num:P.num,clave});P.estado='ANULADO';const lh=HIST.find(x=>x.num===P.num);if(lh)lh.estado='ANULADO';LS.set('pg-hist',HIST);showHist();toast('Pedido '+pad(P.num)+' anulado')}
-    catch(err){t.disabled=false;t.textContent='Anular';toast(/clave/i.test(err.message)?'Clave incorrecta':'No se pudo anular: '+err.message)}
+    t.disabled=true;t.textContent='Eliminando…';
+    try{await api(null,{accion:'anular',num:P.num,clave});HIST=HIST.filter(x=>x.num!==P.num);LS.set('pg-hist',HIST);if(SRV)SRV=SRV.filter(x=>x.num!==P.num);showHist();toast('Pedido '+pad(P.num)+' eliminado: su número se usará en el siguiente pedido');await sync()}
+    catch(err){t.disabled=false;t.textContent='Eliminar';toast(/clave/i.test(err.message)?'Clave incorrecta':'No se pudo eliminar: '+err.message)}
   }
 });
 function applyNum(){
