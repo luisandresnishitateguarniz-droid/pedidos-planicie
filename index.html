@@ -89,6 +89,9 @@ pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;ba
 .hist .num{font-size:24px;color:var(--acc2);flex:none;width:52px}
 .hist .d{flex:1;font-size:14px;line-height:1.35}
 .hist .st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:light-dark(#ece9e3,#2a2e32)}
+.hist li.anu .d,.hist li.anu .num{opacity:.5}.hist li.anu .d b{text-decoration:line-through}
+.anf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.anf input{flex:1 1 140px;min-height:42px}.anf button{min-height:42px}
+.del2{font-size:18px}
 .sync{font-size:13px;color:#c9ccce;margin-top:4px}
 @media(max-width:520px){.fr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fr .e{grid-column:1/-1}}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}.logo{height:56px;width:auto;display:block}
@@ -380,10 +383,27 @@ $('wa').addEventListener('click',async e=>{
 let SRV=null;
 function showHist(){
   const L=SRV||HIST;
-  $('hh').textContent=CFG.api?(SRV?'Últimos pedidos registrados por todo el equipo.':'Mostrando los pedidos enviados desde este celular.'):'Pedidos enviados desde este celular. Para compartir la numeración y el registro con todo el equipo falta conectar la hoja de registro.';
-  $('hist').innerHTML=L.length?L.slice(0,30).map((P,i)=>`<li><span class="num">${esc(pad(P.num))}</span><div class="d"><b>${esc(String(P.sol||'').replace(/ \(.*\)$/,''))}</b> · ${esc(fdate(P.fec))}<br><span class="meta">${esc(frente(P)||'Sin frente')} · ${P.items.length} ítem${P.items.length===1?'':'s'}</span> <span class="st">${esc(P.estado||'SOLICITADO')}</span></div><button class="add" data-h="${i}" type="button" aria-label="Reenviar pedido ${esc(pad(P.num))} por WhatsApp" title="Reenviar">↗</button></li>`).join(''):'<li class="empty">Aún no hay pedidos registrados.</li>';
+  $('hh').textContent=CFG.api?(SRV?'Últimos pedidos registrados por todo el equipo.':'Mostrando los pedidos enviados desde este celular.'):'Pedidos enviados desde este celular.';
+  $('hist').innerHTML=L.length?L.slice(0,30).map((P,i)=>{const an=String(P.estado||'').toUpperCase()==='ANULADO';
+    return `<li class="${an?'anu':''}" data-li="${i}"><span class="num">${esc(pad(P.num))}</span><div class="d"><b>${esc(String(P.sol||'').replace(/ \(.*\)$/,''))}</b> · ${esc(fdate(P.fec))}<br><span class="meta">${esc(frente(P)||'Sin frente')} · ${P.items.length} ítem${P.items.length===1?'':'s'}</span> <span class="st">${esc(P.estado||'SOLICITADO')}</span>
+    <div class="anf" hidden><input type="password" inputmode="numeric" placeholder="Clave para anular" aria-label="Clave para anular" autocomplete="off"><button type="button" class="pri" data-ok="${i}">Anular</button><button type="button" data-no="${i}">Cancelar</button></div></div>
+    ${an?'':`<button class="add" data-h="${i}" type="button" aria-label="Reenviar pedido ${esc(pad(P.num))} por WhatsApp" title="Reenviar">↗</button><button class="add del2" data-x="${i}" type="button" aria-label="Anular pedido ${esc(pad(P.num))}" title="Anular">🗑</button>`}</li>`}).join(''):'<li class="empty">Aún no hay pedidos registrados.</li>';
 }
-$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const P=(SRV||HIST)[+b.dataset.h];if(P)location.href=waUrl(P)});
+$('hist').addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;const L=SRV||HIST;
+  if(t.dataset.h!=null){const P=L[+t.dataset.h];if(P)location.href=waUrl(P);return}
+  const li=t.closest('li'),f=li&&li.querySelector('.anf');
+  if(t.dataset.x!=null){f.hidden=false;if(!CFG.api){f.querySelector('input').hidden=true}else f.querySelector('input').focus();return}
+  if(t.dataset.no!=null){f.hidden=true;return}
+  if(t.dataset.ok!=null){
+    const P=L[+t.dataset.ok];if(!P)return;
+    if(!CFG.api){HIST.splice(+t.dataset.ok,1);LS.set('pg-hist',HIST);showHist();toast('Pedido '+pad(P.num)+' eliminado de este celular');return}
+    const clave=f.querySelector('input').value.trim();if(!clave){toast('Ingresa la clave');return}
+    t.disabled=true;t.textContent='Anulando…';
+    try{await api(null,{accion:'anular',num:P.num,clave});P.estado='ANULADO';const lh=HIST.find(x=>x.num===P.num);if(lh)lh.estado='ANULADO';LS.set('pg-hist',HIST);showHist();toast('Pedido '+pad(P.num)+' anulado')}
+    catch(err){t.disabled=false;t.textContent='Anular';toast(/clave/i.test(err.message)?'Clave incorrecta':'No se pudo anular: '+err.message)}
+  }
+});
 function applyNum(){
   if(!CFG.api&&!XMAX)return;
   const n=Math.max(SRVN||0,XMAX+1,CFG.api?0:(parseInt(S.num)||0));

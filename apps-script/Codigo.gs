@@ -5,6 +5,7 @@
  * Aplicación web, Ejecutar como: Yo, Quién tiene acceso: Cualquier persona. Copiar la URL /exec.
  */
 const HOJA = 'PEDIDOS';
+const CLAVE_ANULAR = '2026'; // cámbiala: clave que se pide en la app para anular un pedido
 const ULTIMO_PEDIDO_INICIAL = 0; // la app envía como mínimo el último PEDIDO del Excel de Dropbox + 1
 const COLS = ['PEDIDO','N°','FECHA REGISTRO','FECHA PEDIDO','REQUERIDO EN OBRA','SOLICITANTE','EDIFICIO / ZONA','NIVEL','SECTOR','DETALLE FRENTE',
   'ITEM','CÓDIGO','MATERIAL','CANTIDAD','UNIDAD','FASE','PRIORIDAD','COMENTARIO','OBSERVACIONES GENERALES','ESTADO'];
@@ -52,6 +53,16 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     const p = JSON.parse(e.postData.contents);
+    if (p.accion === 'anular') {
+      if (String(p.clave || '') !== CLAVE_ANULAR) return json_({ ok: false, error: 'Clave incorrecta' });
+      const sh = hoja_(), n = sh.getLastRow();
+      if (n < 2) return json_({ ok: false, error: 'Pedido no encontrado' });
+      const nums = sh.getRange(2, 2, n - 1, 1).getValues();
+      let c = 0;
+      nums.forEach((r, i) => { if (Number(r[0]) === Number(p.num)) { sh.getRange(i + 2, COLS.length).setValue('ANULADO'); c++; } });
+      SpreadsheetApp.flush();
+      return c ? json_({ ok: true, anuladas: c }) : json_({ ok: false, error: 'Pedido no encontrado' });
+    }
     if (!p.items || !p.items.length) return json_({ ok: false, error: 'Pedido sin ítems' });
     const num = Math.max(ultimo_() + 1, Number(p.minimo) || 0), ahora = new Date();
     const filas = p.items.map((x, i) => ['PEDIDO ' + String(num).padStart(2, '0'), num, ahora, p.fec || '', p.obra || '', p.sol || '', p.edi || '', p.niv || '', p.sec || '', p.det || '',
