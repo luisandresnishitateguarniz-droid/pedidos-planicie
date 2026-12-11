@@ -78,24 +78,46 @@ pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;ba
 .note{font-size:13px;color:var(--mute);margin:10px 2px 0}
 @media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.it .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.it .row .fs{grid-column:1/-1}.stamp .num{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.fr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.it .row2{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,2fr);gap:8px}
+.pri-Alta{border-color:#d93025;color:light-dark(#b3261e,#ff8a80);font-weight:600}
+.pri-Baja{color:var(--mute)}
+.src{display:inline-block;font-size:13px;color:var(--mute)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center}
+.hist li:first-child{border-top:0}
+.hist .num{font-size:24px;color:var(--acc2);flex:none;width:52px}
+.hist .d{flex:1;font-size:14px;line-height:1.35}
+.hist .st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:light-dark(#ece9e3,#2a2e32)}
+.sync{font-size:13px;color:#c9ccce;margin-top:4px}
+@media(max-width:520px){.fr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fr .e{grid-column:1/-1}}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 <header><div class="hw">
-  <div><div class="co">MC DESARROLLADORA INMOBILIARIA · RUC 20601214726</div><h1>Requerimiento de materiales</h1><div class="co">Proyecto Planicie del Golf</div></div>
+  <div><div class="co">MC DESARROLLADORA INMOBILIARIA · RUC 20601214726</div><h1>Requerimiento de materiales</h1><div class="co">Proyecto Planicie del Golf</div><div class="sync" id="sync"></div></div>
   <div class="stamp"><small>Pedido</small><span class="num" id="stN">15</span></div>
 </div></header>
 <main>
 <section><details id="dat">
   <summary><h2>Datos del pedido</h2><span class="sm" id="datS"></span></summary>
   <div class="grid">
-    <div><label for="fNum">N° de pedido</label><input id="fNum" type="number" inputmode="numeric" min="1"></div>
+    <div><label for="fNum">N° de pedido</label><input id="fNum" type="number" inputmode="numeric" min="1"><div class="note" id="numNote" hidden>Se asigna automáticamente al registrar.</div></div>
     <div><label for="fSolS">Solicitante</label><select id="fSolS"></select><input id="fSol" autocomplete="name" placeholder="Nombre y cargo" style="margin-top:6px" hidden aria-label="Otro solicitante"></div>
-    <div><label for="fFre">Frente / sector</label><input id="fFre" placeholder="Ej. Sótano 2, sector 3"></div>
+    <div class="full"><label>Frente de trabajo</label>
+      <div class="fr">
+        <select id="fEdi" class="e" aria-label="Edificio o zona"></select>
+        <select id="fNiv" aria-label="Nivel"></select>
+        <select id="fSec" aria-label="Sector"></select>
+      </div>
+      <input id="fDet" style="margin-top:8px" placeholder="Detalle del frente (opcional): eje, departamento, ambiente…" aria-label="Detalle del frente">
+    </div>
     <div><label for="fFase">Fase por defecto</label><select id="fFase"></select></div>
+    <div><label for="fPri">Prioridad por defecto</label><select id="fPri"><option>Alta</option><option selected>Media</option><option>Baja</option></select></div>
     <div><label for="fFec">Fecha de pedido</label><input id="fFec" type="date"></div>
     <div><label for="fObra">Requerido en obra</label><input id="fObra" type="date"></div>
-    <div class="full"><label for="fObs">Observaciones generales</label><textarea id="fObs" placeholder="Prioridad, punto de entrega, contacto en obra…"></textarea></div>
+    <div class="full"><label for="fObs">Observaciones generales</label><textarea id="fObs" placeholder="Punto de entrega, contacto en obra…"></textarea></div>
     <div class="full"><label for="fTel">WhatsApp de logística (opcional)</label><input id="fTel" type="tel" inputmode="tel" placeholder="51 9XX XXX XXX"><div class="note">Con número, el pedido se abre en ese chat. Sin número, WhatsApp te deja elegir el contacto o grupo.</div></div>
   </div>
 </details></section>
@@ -105,7 +127,8 @@ pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;ba
   <div class="srch"><input id="q" type="search" placeholder="Cemento, alambre, PVC 1/2, código…" autocomplete="off" aria-label="Buscar insumo"></div>
   <div class="hint" id="qh">Cargando catálogo de insumos…</div>
   <ul class="res" id="res"></ul>
-  <div class="tools"><button id="otro" type="button">+ Material no listado</button></div>
+  <div class="tools"><button id="otro" type="button">+ Material no listado</button><button id="reCat" type="button">Actualizar catálogo</button></div>
+  <div class="src" id="src"></div>
 </section>
 
 <section>
@@ -115,157 +138,243 @@ pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;ba
     <button id="bPrev" type="button">Ver mensaje</button>
     <button id="bCopy" type="button">Copiar texto</button>
     <button id="bXls" type="button">Copiar para Excel</button>
-    <button id="bNew" type="button">Nuevo pedido</button>
+    <button id="bNew" type="button">Vaciar pedido</button>
   </div>
   <pre id="prev" hidden></pre>
-  <div class="note">“Copiar para Excel” copia las filas con las columnas de la hoja SEMANA (pedido, material, cantidad, unidad, fase, comentario, referencia). Pégalas desde la columna B.</div>
+  <div class="note">“Copiar para Excel” copia las filas con las columnas de la hoja SEMANA (pedido, material, cantidad, unidad, fase, comentario con prioridad y frente, referencia). Pégalas desde la columna B.</div>
 </section>
-<p class="note" style="margin:0 4px 20px">Solicitantes: personal del formato de reconocimiento de firmas (MC-PG-SIG-CAL-FO-002). Catálogo: pestaña INSUMOS del control de requerimientos (1 783 insumos). La unidad se sugiere según pedidos anteriores; revísala antes de enviar. El pedido en curso se guarda solo en este celular.</p>
+
+<section>
+  <h2>Pedidos registrados</h2>
+  <div class="hint" id="hh"></div>
+  <ul class="hist" id="hist"></ul>
+  <div class="tools"><button id="reHist" type="button">Actualizar lista</button></div>
+</section>
+<p class="note" style="margin:0 4px 20px">Solicitantes: personal del formato de reconocimiento de firmas (MC-PG-SIG-CAL-FO-002). Sectores S1 a S4 según la sectorización del casco. La unidad se sugiere según pedidos anteriores; revísala antes de enviar.</p>
 </main>
 
 <div class="bar"><div class="bw">
   <div class="c"><b id="cnt">0</b>ítems</div>
-  <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar por WhatsApp</a>
+  <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">Registrar y enviar por WhatsApp</a>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
-
 <script>
 {
+const CFG=Object.assign({catalogo:'',api:''},window.PG||{});
 const FASES=["Gastos Generales","Elaboración de Proyecto","Otros","Obras Provisionales Y Obras Preliminares","Trazo y Replanteo en Edificios","Seguridad, Orden y Limpieza","Excavacion, Carguio, Eliminacion y Relleno","Sostenimiento","Concreto - Subestructura","Encofrado - Subestructura","Acero - Subestructura","Concreto - Superestructura","Encofrado - Superestructura","Acero - Superestructura","Muros y Tabiqueria de albañileria","Tabiqueria de sistema seco (Drywall)","Tarrajeo interior edificio","Tarrajeo exterior edificio","Contrapisos y Nivelación de Pisos","Enchape de pisos y zócalos","Pintura Interior","Pintura y emporre Exterior","Aceros Inox y cristales","Carpinteria Metalica","Carpinteria de Madera","Carpinteria de Melamine","Encimeras de Piedra sinterizada o similar","Equipamiento interior y exterior","Limpieza fina y final","Electricas Interiores casco","Electricas Interiores acabado","Electricas Exteriores","Sanitarias Interiores casco","Sanitarias Interiores acabado","Equipamiento de CB y ACI","Transporte vertical - Horizontal de obra"];
 const UNIDADES=["UND","KG","M","ML","M2","M3","BLS","SACO","VAR","CAJA","ROLLO","PAR","PAQ","JGO","KIT","GLN","BALDE","CILINDRO","PLANCHA","BARRA","TON","CIENTO","GLB","HH","HORAS","VIAJE"];
 const PERSONAL=[['Juan Julio Castillo Paredes','Gerente de proyecto'],['Yosip Eduardo Torres Manotupa','Residente de obra'],['Daniel Leoncio Lozano Guillen','Ingeniero de campo'],['Cintya Tamara Vela Arevalo','Ingeniero SSOMA'],['Luis Andrés Nishitate Guarniz','Ingeniero de Calidad'],['Stefanny Quiroga Valdivia','Ingeniero OT']].map(([n,c])=>n+' ('+c+')');
+const EDI=['Edificio A – Inspira','Edificio B – Ilumina','Áreas comunes y exteriores','Obras provisionales / almacén','General de obra'];
+const NIV=['Sótano 1','Semisótano',...Array.from({length:15},(_,i)=>'Piso '+(i+1)),'Azotea','Todos los niveles'];
+const SEC=['Sector S1','Sector S2','Sector S3','Sector S4','Núcleo (ascensor y escalera)','Todo el nivel'];
+const PRI=['Alta','Media','Baja'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/""/g,'"');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const fdate=v=>{if(!v)return'';const[y,m,d]=v.split('-');return d+'/'+m+'/'+y};
+const fdate=v=>{if(!v)return'';const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:String(v)};
+const pad=n=>String(n||'–').padStart(2,'0');
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const KEY='pg-req-v1';
-let CAT=[],IDX=[];
-let S={num:15,sol:'',fre:'',fase:'',fec:today(),obra:'',obs:'',tel:'',items:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let CAT=[],IDX=[],UNITS={};
+let S=Object.assign({num:15,sol:'',edi:'',niv:'',sec:'',det:'',fase:'',pri:'Media',fec:today(),obra:'',obs:'',tel:'',items:[]},LS.get(KEY,{}));
+if(S.fre&&!S.det){S.det=S.fre;delete S.fre}
+S.items.forEach(x=>{if(!x.pri)x.pri=S.pri||'Media'});
+const save=()=>LS.set(KEY,S);
+const opt=(l,ph)=>(ph?`<option value="">${esc(ph)}</option>`:'')+l.map(x=>`<option>${esc(x)}</option>`).join('');
 
-$('fFase').innerHTML='<option value="">Elegir fase…</option>'+FASES.map(f=>`<option>${esc(f)}</option>`).join('');
-const F={fNum:'num',fSol:'sol',fFre:'fre',fFase:'fase',fFec:'fec',fObra:'obra',fObs:'obs',fTel:'tel'};
-for(const id in F){$(id).value=S[F[id]]??'';$(id).addEventListener('input',e=>{S[F[id]]=id==='fNum'?(parseInt(e.target.value)||''):e.target.value;save();head();out()})}
-$('fSolS').innerHTML='<option value="">Elegir solicitante…</option>'+PERSONAL.map(p=>`<option>${esc(p)}</option>`).join('')+'<option value="__otro">Otro (escribir)</option>';
-const solSync=()=>{const k=PERSONAL.includes(S.sol);$('fSolS').value=k?S.sol:(S.sol?'__otro':'');$('fSol').hidden=k||!S.sol&&$('fSolS').value!=='__otro'};
-solSync();
+$('fFase').innerHTML=opt(FASES,'Elegir fase…');
+$('fEdi').innerHTML=opt(EDI,'Edificio o zona…');$('fNiv').innerHTML=opt(NIV,'Nivel…');$('fSec').innerHTML=opt(SEC,'Sector…');
+const F={fNum:'num',fSol:'sol',fEdi:'edi',fNiv:'niv',fSec:'sec',fDet:'det',fFase:'fase',fPri:'pri',fFec:'fec',fObra:'obra',fObs:'obs',fTel:'tel'};
+for(const id in F){$(id).value=S[F[id]]??'';$(id).addEventListener(/SELECT/.test($(id).tagName)?'change':'input',e=>{S[F[id]]=id==='fNum'?(parseInt(e.target.value)||''):e.target.value;save();head();out()})}
+$('fSolS').innerHTML=opt(PERSONAL,'Elegir solicitante…')+'<option value="__otro">Otro (escribir)</option>';
+{const k=PERSONAL.includes(S.sol);$('fSolS').value=k?S.sol:(S.sol?'__otro':'');$('fSol').hidden=k||!S.sol}
 $('fSolS').addEventListener('change',e=>{const v=e.target.value;if(v==='__otro'){S.sol=$('fSol').value='';$('fSol').hidden=false;$('fSol').focus()}else{S.sol=v;$('fSol').hidden=true}save();head();out()});
-$('dat').open=!S.sol;
+$('dat').open=!S.sol||!S.edi;
+if(!CFG.catalogo)$('reCat').hidden=true;
+if(CFG.api){$('fNum').readOnly=true;$('numNote').hidden=false}
 
-const pnum=()=>'PEDIDO '+String(S.num||'').padStart(2,'0');
+const frente=P=>[P.edi,P.niv,P.sec,P.det].filter(Boolean).join(' · ');
 function head(){
-  $('stN').textContent=String(S.num||'–').padStart(2,'0');
-  $('pedT').textContent='Pedido '+String(S.num||'–').padStart(2,'0');
-  $('datS').textContent=[S.sol,S.fre].filter(Boolean).join(' · ')||'Completa solicitante y frente';
+  $('stN').textContent=pad(S.num);$('pedT').textContent='Pedido '+pad(S.num);
+  $('datS').textContent=[S.sol&&S.sol.replace(/ \(.*\)$/,''),[S.niv,S.sec].filter(Boolean).join(' ')].filter(Boolean).join(' · ')||'Completa solicitante y frente';
 }
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+// ---- catálogo
+function setCat(d,src){CAT=d;IDX=d.map(x=>norm(x[0]+' '+x[1]));$('src').textContent=src;$('qh').textContent=d.length.toLocaleString('es-PE')+' insumos. Escribe parte del nombre o el código.';search()}
+const dbx=u=>{try{const x=new URL(u);if(/(^|\.)dropbox\.com$/.test(x.hostname)){x.hostname='dl.dropboxusercontent.com';x.searchParams.delete('dl');x.searchParams.delete('raw')}return x.toString()}catch(e){return u}};
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function fromDropbox(){
+  const [buf]=await Promise.all([fetch(dbx(CFG.catalogo),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer()}),loadXLSX()]);
+  const wb=XLSX.read(buf,{type:'array'});
+  const sn=wb.SheetNames.find(n=>/insumo/i.test(n))||wb.SheetNames[0];
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true});
+  const hi=rows.findIndex(r=>r&&r.some(c=>norm(c||'').trim()==='descripcion'));
+  if(hi<0)throw new Error('sin encabezado');
+  const h=rows[hi].map(c=>norm(c||'').trim());
+  const ic=h.indexOf('codigo'),id=h.indexOf('descripcion'),is=h.indexOf('saldo'),iu=h.findIndex(c=>c==='unidad'||c==='und');
+  const out=[];
+  for(const r of rows.slice(hi+1)){const d=r[id];if(d==null||String(d).trim()==='')continue;
+    const c=ic>=0&&r[ic]!=null?String(r[ic]).trim():'';const s=is>=0&&typeof r[is]==='number'?Math.round(r[is]*100)/100:null;
+    out.push([c,String(d).replace(/""/g,'"').replace(/\s+/g,' ').trim(),(iu>=0&&r[iu]?String(r[iu]).trim().toUpperCase():UNITS[c])||'',s])}
+  if(!out.length)throw new Error('vacío');
+  return out;
+}
+async function loadCat(force){
+  let base=[];
+  try{base=await fetch('insumos.json').then(r=>r.json());base.forEach(x=>{if(x[2])UNITS[x[0]]=x[2]})}catch(e){}
+  if(CFG.catalogo){
+    const c=LS.get('pg-cat',null);
+    if(c&&!force)setCat(c.d,'Catálogo de Dropbox guardado el '+c.t+'. Buscando cambios…');
+    try{const d=await fromDropbox();const t=new Date().toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'});LS.set('pg-cat',{d,t});setCat(d,'Catálogo leído del Excel de Dropbox el '+t+'.');return}
+    catch(e){if(c){$('src').textContent='Sin conexión con Dropbox: se usa el catálogo guardado el '+c.t+'.';if(force)setCat(c.d,$('src').textContent);return}}
+  }
+  if(base.length)setCat(base,CFG.catalogo?'No se pudo leer Dropbox: se usa el catálogo incluido en la app.':'Catálogo incluido en la app (pestaña INSUMOS).');
+  else $('qh').textContent='No se pudo cargar el catálogo. Puedes agregar materiales con “Material no listado”.';
+}
+$('reCat').addEventListener('click',()=>{$('src').textContent='Actualizando…';loadCat(true)});
 
 // ---- búsqueda
 function search(){
   const q=norm($('q').value.trim());
   if(!CAT.length)return;
-  if(!q){$('res').innerHTML='';$('qh').textContent='Escribe parte del nombre o el código. Ej.: "pvc 1/2", "alambre 16", "100015".';return}
-  const tk=q.split(/\s+/);
-  const hits=[];
-  for(let i=0;i<CAT.length&&hits.length<60;i++){const s=IDX[i];if(tk.every(t=>s.includes(t)))hits.push(i)}
+  if(!q){$('res').innerHTML='';return}
+  const tk=q.split(/\s+/),hits=[];
+  for(let i=0;i<CAT.length&&hits.length<60;i++)if(tk.every(t=>IDX[i].includes(t)))hits.push(i);
   $('qh').textContent=hits.length?(hits.length>=60?'Primeros 60 resultados: afina la búsqueda.':hits.length+' resultado'+(hits.length>1?'s':'')):'Sin resultados. Usa “Material no listado” para escribirlo a mano.';
   const inP=new Set(S.items.map(x=>x.cod).filter(Boolean));
-  $('res').innerHTML=hits.map(i=>{const[c,d,u,s]=CAT[i];const on=inP.has(c);
-    return `<li><div class="d"><b>${esc(d)}</b><span class="meta">Cód. ${esc(c)}${u?' · '+esc(u):''}${s!=null?' · Saldo kardex '+esc(s):''}</span></div><button class="add${on?' on':''}" data-i="${i}" type="button" aria-label="${on?'Ya en el pedido':'Agregar'} ${esc(d)}">${on?'✓':'+'}</button></li>`}).join('');
+  $('res').innerHTML=hits.map(i=>{const[c,d,u,s]=CAT[i];const on=c&&inP.has(c);
+    return `<li><div class="d"><b>${esc(d)}</b><span class="meta">${c?'Cód. '+esc(c):''}${u?' · '+esc(u):''}${s!=null?' · Saldo kardex '+esc(s):''}</span></div><button class="add${on?' on':''}" data-i="${i}" type="button" aria-label="${on?'Ya en el pedido':'Agregar'} ${esc(d)}">${on?'✓':'+'}</button></li>`}).join('');
 }
 $('q').addEventListener('input',search);
 $('res').addEventListener('click',e=>{
   const b=e.target.closest('.add');if(!b)return;
   const[c,d,u]=CAT[+b.dataset.i];
-  const ex=S.items.findIndex(x=>x.cod===c);
+  const ex=c?S.items.findIndex(x=>x.cod===c):-1;
   if(ex>=0){focusQty(ex);return}
-  S.items.push({cod:c,desc:d,qty:'',und:u||'UND',fase:'',com:'',ref:''});
+  S.items.push({cod:c,desc:d,qty:'',und:u||'UND',fase:'',pri:S.pri||'Media',com:''});
   save();render();search();focusQty(S.items.length-1);toast('Agregado al pedido');
 });
 $('otro').addEventListener('click',()=>{
-  const t=$('q').value.trim().toUpperCase();
-  S.items.push({cod:'',desc:t,qty:'',und:'UND',fase:'',com:'',ref:'',libre:1});
-  save();render();const r=$('its').lastElementChild;r&&r.querySelector('[data-k=desc]')?.focus();
+  S.items.push({cod:'',desc:$('q').value.trim().toUpperCase(),qty:'',und:'UND',fase:'',pri:S.pri||'Media',com:'',libre:1});
+  save();render();$('its').lastElementChild?.querySelector('[data-k=desc]')?.focus();
 });
 function focusQty(i){const el=$('its').children[i]?.querySelector('[data-k=qty]');if(el){el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});el.focus({preventScroll:true})}}
 
 // ---- renglones
-const uopts=u=>{const l=UNIDADES.includes(u)?UNIDADES:[u,...UNIDADES];return l.map(x=>`<option${x===u?' selected':''}>${esc(x)}</option>`).join('')};
+const uopts=u=>(UNIDADES.includes(u)?UNIDADES:[u,...UNIDADES]).map(x=>`<option${x===u?' selected':''}>${esc(x)}</option>`).join('');
 const fopts=f=>'<option value="">Fase del pedido</option>'+FASES.map(x=>`<option${x===f?' selected':''}>${esc(x)}</option>`).join('');
+const popts=p=>PRI.map(x=>`<option${x===p?' selected':''}>${x}</option>`).join('');
 function render(){
   $('its').innerHTML=S.items.length?S.items.map((x,i)=>`<li class="it" data-i="${i}">
-    ${x.libre?`<input class="t" data-k="desc" value="${esc(x.desc)}" placeholder="Descripción del material" aria-label="Descripción">`:`<div class="t">${esc(x.desc)}<div class="meta">Cód. ${esc(x.cod)}</div></div>`}
+    ${x.libre?`<input class="t" data-k="desc" value="${esc(x.desc)}" placeholder="Descripción del material" aria-label="Descripción">`:`<div class="t">${esc(x.desc)}<div class="meta">${x.cod?'Cód. '+esc(x.cod):''}</div></div>`}
     <button class="del" data-del="${i}" type="button" aria-label="Quitar">✕</button>
     <div class="row">
       <input class="qty" data-k="qty" type="number" inputmode="decimal" min="0" step="any" placeholder="Cant." value="${esc(x.qty)}" aria-label="Cantidad">
       <select data-k="und" aria-label="Unidad">${uopts(x.und)}</select>
       <select class="fs" data-k="fase" aria-label="Fase">${fopts(x.fase)}</select>
     </div>
-    <div class="row2"><input data-k="com" value="${esc(x.com)}" placeholder="Comentario (uso, medidas, referencia…)" aria-label="Comentario"></div>
+    <div class="row2"><select data-k="pri" class="pri-${esc(x.pri)}" aria-label="Prioridad">${popts(x.pri)}</select><input data-k="com" value="${esc(x.com)}" placeholder="Comentario (uso, medidas, referencia…)" aria-label="Comentario"></div>
   </li>`).join(''):`<li class="empty"><div class="num">Pedido vacío</div>Busca un insumo arriba y toca <b>+</b> para agregarlo.</li>`;
   out();
 }
-$('its').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.closest('.it').dataset.i;S.items[i][k]=e.target.value;save();out()});
+const upd=e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.closest('.it').dataset.i;S.items[i][k]=e.target.value;if(k==='pri')e.target.className='pri-'+e.target.value;save();out()};
+$('its').addEventListener('input',upd);$('its').addEventListener('change',upd);
 $('its').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const it=S.items.splice(+b.dataset.del,1)[0];save();render();search();toast('Quitado: '+(it.desc||'ítem').slice(0,30))});
 
-// ---- salida
+// ---- mensaje
 const fmtQ=q=>{const n=parseFloat(String(q).replace(',','.'));return isNaN(n)?'':String(n)};
-function msg(){
-  const L=['*REQUERIMIENTO DE MATERIALES*','MC DESARROLLADORA INMOBILIARIA','Proyecto: Planicie del Golf','','*'+pnum()+'*'];
-  L.push('Fecha de pedido: '+fdate(S.fec));
-  if(S.obra)L.push('Requerido en obra: '+fdate(S.obra));
-  if(S.sol)L.push('Solicitante: '+S.sol);
-  if(S.fre)L.push('Frente / sector: '+S.fre);
-  if(S.fase)L.push('Fase: '+S.fase);
+const pnum=n=>'PEDIDO '+pad(n);
+function msg(P){
+  const L=['*REQUERIMIENTO DE MATERIALES*','MC DESARROLLADORA INMOBILIARIA','Proyecto: Planicie del Golf','','*'+pnum(P.num)+'*'];
+  L.push('Fecha de pedido: '+fdate(P.fec));
+  if(P.obra)L.push('Requerido en obra: '+fdate(P.obra));
+  if(P.sol)L.push('Solicitante: '+P.sol);
+  if(frente(P))L.push('Frente: '+frente(P));
+  if(P.fase)L.push('Fase: '+P.fase);
+  const alta=P.items.filter(x=>x.pri==='Alta').length;
+  if(alta)L.push('⚠️ Prioridad alta: '+alta+' ítem'+(alta>1?'s':''));
   L.push('');
-  S.items.forEach((x,i)=>{
+  P.items.forEach((x,i)=>{
     L.push((i+1)+'. '+(x.desc||'(sin descripción)').toUpperCase());
     L.push('   Cant.: *'+(fmtQ(x.qty)||'—')+' '+x.und+'*'+(x.cod?' · Cód. '+x.cod:''));
-    if(x.fase&&x.fase!==S.fase)L.push('   Fase: '+x.fase);
+    L.push('   Prioridad: '+(x.pri==='Alta'?'*ALTA*':(x.pri||'Media').toUpperCase()));
+    if(x.fase&&x.fase!==P.fase)L.push('   Fase: '+x.fase);
     if(x.com)L.push('   Obs.: '+x.com);
   });
-  L.push('','Total: '+S.items.length+' ítem'+(S.items.length===1?'':'s'));
-  if(S.obs)L.push('Observaciones: '+S.obs);
+  L.push('','Total: '+P.items.length+' ítem'+(P.items.length===1?'':'s'));
+  if(P.obs)L.push('Observaciones: '+P.obs);
   return L.join('\n');
 }
+const waUrl=P=>'https://wa.me/'+String(S.tel||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg(P));
 function tsv(){
   const c=s=>String(s??'').replace(/[\t\n\r]+/g,' ');
-  return S.items.map(x=>[pnum(),(x.desc||'').toUpperCase(),fmtQ(x.qty),x.und,x.fase||S.fase,[x.com,S.fre&&'Frente: '+S.fre].filter(Boolean).join(' · '),'',''].map(c).join('\t')).join('\n');
+  return S.items.map(x=>[pnum(S.num),(x.desc||'').toUpperCase(),fmtQ(x.qty),x.und,x.fase||S.fase,['Prioridad '+(x.pri||'Media').toLowerCase(),x.com,frente(S)&&'Frente: '+frente(S)].filter(Boolean).join(' · '),'',''].map(c).join('\t')).join('\n');
 }
 function out(){
   const n=S.items.length;$('cnt').textContent=n;
-  const tel=String(S.tel||'').replace(/\D/g,'');
-  const a=$('wa');
-  a.href='https://wa.me/'+tel+'?text='+encodeURIComponent(msg());
-  a.setAttribute('aria-disabled',n?'false':'true');
-  if(!$('prev').hidden)$('prev').textContent=msg();
+  $('wa').href=waUrl(S);$('wa').setAttribute('aria-disabled',n?'false':'true');
+  if(!$('prev').hidden)$('prev').textContent=msg(S);
 }
-$('wa').addEventListener('click',e=>{
-  const sinQ=S.items.filter(x=>!fmtQ(x.qty)).length;
-  if(sinQ&&!$('wa').dataset.ok){e.preventDefault();$('wa').dataset.ok=1;toast(sinQ+' ítem(s) sin cantidad. Toca otra vez para enviar igual.');setTimeout(()=>delete $('wa').dataset.ok,4000)}
-});
 $('bPrev').addEventListener('click',()=>{const p=$('prev');p.hidden=!p.hidden;$('bPrev').textContent=p.hidden?'Ver mensaje':'Ocultar mensaje';out()});
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){const p=$('prev');p.hidden=false;p.textContent=t;const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selecciona y copia el texto')}}
-$('bCopy').addEventListener('click',()=>copy(msg(),'Mensaje copiado'));
+$('bCopy').addEventListener('click',()=>copy(msg(S),'Mensaje copiado'));
 $('bXls').addEventListener('click',()=>S.items.length?copy(tsv(),'Filas copiadas: pégalas desde la columna B'):toast('El pedido está vacío'));
 $('bNew').addEventListener('click',()=>{
   const b=$('bNew');
-  if(S.items.length&&!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro? Toca de nuevo';setTimeout(()=>{delete b.dataset.ok;b.textContent='Nuevo pedido'},4000);return}
-  delete b.dataset.ok;b.textContent='Nuevo pedido';
-  S.num=(parseInt(S.num)||0)+1;S.items=[];S.obs='';S.obra='';S.fec=today();
-  $('fNum').value=S.num;$('fObs').value='';$('fObra').value='';$('fFec').value=S.fec;
-  save();head();render();search();toast('Pedido '+String(S.num).padStart(2,'0')+' listo');
+  if(S.items.length&&!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro? Toca de nuevo';setTimeout(()=>{delete b.dataset.ok;b.textContent='Vaciar pedido'},4000);return}
+  delete b.dataset.ok;b.textContent='Vaciar pedido';S.items=[];save();render();search();
 });
 
-head();render();
-fetch('insumos.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  CAT=d;IDX=d.map(x=>norm(x[0]+' '+x[1]));
-  $('qh').textContent=d.length.toLocaleString('es-PE')+' insumos. Escribe parte del nombre o el código.';
-  search();
-}).catch(()=>{$('qh').textContent='No se pudo cargar el catálogo. Puedes agregar materiales con “Material no listado”.'});
+// ---- registro y envío
+const snap=()=>({num:S.num,sol:S.sol,edi:S.edi,niv:S.niv,sec:S.sec,det:S.det,fase:S.fase,fec:S.fec,obra:S.obra,obs:S.obs,items:S.items.map(x=>({cod:x.cod,desc:x.desc,qty:fmtQ(x.qty),und:x.und,fase:x.fase||S.fase,pri:x.pri||'Media',com:x.com}))});
+let HIST=LS.get('pg-hist',[]);
+async function api(params,body){
+  const u=CFG.api+(params?'?'+new URLSearchParams(params):'');
+  const r=await fetch(u,body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{cache:'no-store'});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j;
+}
+let sending=false;
+$('wa').addEventListener('click',async e=>{
+  e.preventDefault();
+  if(sending||!S.items.length)return;
+  if(!S.sol){toast('Elige el solicitante');$('dat').open=true;$('fSolS').focus();return}
+  const sinQ=S.items.filter(x=>!fmtQ(x.qty)).length;
+  if(sinQ&&!$('wa').dataset.ok){$('wa').dataset.ok=1;toast(sinQ+' ítem(s) sin cantidad. Toca otra vez para enviar igual.');setTimeout(()=>delete $('wa').dataset.ok,4000);return}
+  delete $('wa').dataset.ok;
+  const P=snap();sending=true;$('wa').textContent='Registrando…';
+  try{
+    if(CFG.api){const j=await api(null,P);P.num=j.num;S.num=j.num+1}
+    else S.num=(parseInt(S.num)||0)+1;
+  }catch(err){sending=false;$('wa').textContent='Registrar y enviar por WhatsApp';toast('No se pudo registrar (sin conexión). Intenta de nuevo.');return}
+  P.reg=new Date().toISOString();P.estado='SOLICITADO';
+  HIST=[P,...HIST].slice(0,50);LS.set('pg-hist',HIST);
+  S.items=[];S.obs='';S.obra='';S.fec=today();$('fObs').value='';$('fObra').value='';$('fFec').value=S.fec;$('fNum').value=S.num;
+  save();head();render();search();showHist();
+  sending=false;$('wa').textContent='Registrar y enviar por WhatsApp';
+  toast('Pedido '+pad(P.num)+' registrado');
+  location.href=waUrl(P);
+});
+
+// ---- historial
+let SRV=null;
+function showHist(){
+  const L=SRV||HIST;
+  $('hh').textContent=CFG.api?(SRV?'Últimos pedidos registrados por todo el equipo.':'Mostrando los pedidos enviados desde este celular.'):'Pedidos enviados desde este celular. Para compartir la numeración y el registro con todo el equipo falta conectar la hoja de registro.';
+  $('hist').innerHTML=L.length?L.slice(0,30).map((P,i)=>`<li><span class="num">${esc(pad(P.num))}</span><div class="d"><b>${esc(String(P.sol||'').replace(/ \(.*\)$/,''))}</b> · ${esc(fdate(P.fec))}<br><span class="meta">${esc(frente(P)||'Sin frente')} · ${P.items.length} ítem${P.items.length===1?'':'s'}</span> <span class="st">${esc(P.estado||'SOLICITADO')}</span></div><button class="add" data-h="${i}" type="button" aria-label="Reenviar pedido ${esc(pad(P.num))} por WhatsApp" title="Reenviar">↗</button></li>`).join(''):'<li class="empty">Aún no hay pedidos registrados.</li>';
+}
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const P=(SRV||HIST)[+b.dataset.h];if(P)location.href=waUrl(P)});
+async function sync(){
+  if(!CFG.api){showHist();return}
+  $('sync').textContent='Conectando con el registro…';
+  try{const j=await api({action:'estado'});SRV=j.pedidos||[];S.num=j.siguiente;$('fNum').value=S.num;save();head();out();$('sync').textContent='Registro conectado · siguiente pedido '+pad(j.siguiente)}
+  catch(e){$('sync').textContent='Sin conexión con el registro: el número se asignará al enviar.'}
+  showHist();
+}
+$('reHist').addEventListener('click',sync);
+
+head();render();showHist();loadCat(false);sync();
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
