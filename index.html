@@ -113,13 +113,14 @@ pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;ba
         <select id="fNiv" aria-label="Nivel"></select>
         <select id="fSec" aria-label="Sector"></select>
       </div>
-      <input id="fDet" style="margin-top:8px" placeholder="Detalle del frente (opcional): eje, departamento, ambiente…" aria-label="Detalle del frente">
+      <select id="fDetS" style="margin-top:8px" aria-label="Elemento o zona del frente"></select>
+      <input id="fDet" style="margin-top:8px" placeholder="Precisar (opcional): eje, departamento, ambiente…" aria-label="Precisión del frente">
     </div>
     <div><label for="fFase">Fase por defecto</label><select id="fFase"></select></div>
     <div><label for="fPri">Prioridad por defecto</label><select id="fPri"><option>Alta</option><option selected>Media</option><option>Baja</option></select></div>
     <div><label for="fFec">Fecha de pedido</label><input id="fFec" type="date"></div>
     <div><label for="fObra">Requerido en obra</label><input id="fObra" type="date"></div>
-    <div class="full"><label for="fObs">Observaciones generales</label><textarea id="fObs" placeholder="Punto de entrega, contacto en obra…"></textarea></div>
+    <div class="full"><label for="fObsS">Observaciones generales</label><select id="fObsS"></select><textarea id="fObs" style="margin-top:8px" placeholder="Agregar detalle (opcional): contacto en obra, horario…" aria-label="Detalle de observaciones"></textarea></div>
     <div class="full"><label for="fTel">WhatsApp de logística (opcional)</label><input id="fTel" type="tel" inputmode="tel" placeholder="51 9XX XXX XXX"><div class="note">Con número, el pedido se abre en ese chat. Sin número, WhatsApp te deja elegir el contacto o grupo.</div></div>
   </div>
 </details></section>
@@ -179,7 +180,7 @@ const pad=n=>String(n||'–').padStart(2,'0');
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const KEY='pg-req-v1';
 let CAT=[],IDX=[],UNITS={},XMAX=LS.get('pg-xmax',0),SRVN=0;
-let S=Object.assign({num:15,sol:'',edi:'',niv:'',sec:'',det:'',fase:'',pri:'Media',fec:today(),obra:'',obs:'',tel:'',items:[]},LS.get(KEY,{}));
+let S=Object.assign({num:15,sol:'',edi:'',niv:'',sec:'',det:'',detS:'',obsS:'',fase:'',pri:'Media',fec:today(),obra:'',obs:'',tel:'',items:[]},LS.get(KEY,{}));
 if(S.fre&&!S.det){S.det=S.fre;delete S.fre}
 S.items.forEach(x=>{if(!x.pri)x.pri=S.pri||'Media'});
 const save=()=>LS.set(KEY,S);
@@ -187,7 +188,10 @@ const opt=(l,ph)=>(ph?`<option value="">${esc(ph)}</option>`:'')+l.map(x=>`<opti
 
 $('fFase').innerHTML=opt(FASES,'Elegir fase…');
 $('fEdi').innerHTML=opt(EDI,'Edificio o zona…');$('fNiv').innerHTML=opt(NIV,'Nivel…');$('fSec').innerHTML=opt(SEC,'Sector…');
-const F={fNum:'num',fSol:'sol',fEdi:'edi',fNiv:'niv',fSec:'sec',fDet:'det',fFase:'fase',fPri:'pri',fFec:'fec',fObra:'obra',fObs:'obs',fTel:'tel'};
+const DETS=['Placas','Columnas','Vigas','Losa / techo','Escalera','Caja de ascensor','Cisterna y cuarto de bombas','Muros y tabiquería','Fachada','Departamentos','Pasadizos y hall','Estacionamientos','Azotea / cuarto de máquinas','Instalaciones eléctricas','Instalaciones sanitarias','Cerco perimétrico','Almacén','Oficinas de obra','Vestuarios y SSHH'];
+const OBSS=['Entregar en almacén de obra','Entregar directo en el frente de trabajo','Para vaciado programado','Urgente: frente parado sin el material','Reposición de stock de almacén','Requiere ficha técnica o certificado de calidad','Enviar muestra para aprobación','Coordinar entrega con el almacenero','Coordinar con el residente antes de comprar'];
+$('fDetS').innerHTML=opt(DETS,'Elemento o zona…');$('fObsS').innerHTML=opt(OBSS,'Elegir observación…');
+const F={fNum:'num',fSol:'sol',fEdi:'edi',fNiv:'niv',fSec:'sec',fDet:'det',fDetS:'detS',fObsS:'obsS',fFase:'fase',fPri:'pri',fFec:'fec',fObra:'obra',fObs:'obs',fTel:'tel'};
 for(const id in F){$(id).value=S[F[id]]??'';$(id).addEventListener(/SELECT/.test($(id).tagName)?'change':'input',e=>{S[F[id]]=id==='fNum'?(parseInt(e.target.value)||''):e.target.value;save();head();out()})}
 $('fSolS').innerHTML=opt(PERSONAL,'Elegir solicitante…')+'<option value="__otro">Otro (escribir)</option>';
 {const k=PERSONAL.includes(S.sol);$('fSolS').value=k?S.sol:(S.sol?'__otro':'');$('fSol').hidden=k||!S.sol}
@@ -196,7 +200,7 @@ $('dat').open=!S.sol||!S.edi;
 if(!CFG.catalogo)$('reCat').hidden=true;
 if(CFG.api){$('fNum').readOnly=true;$('numNote').hidden=false}
 
-const frente=P=>[P.edi,P.niv,P.sec,P.det].filter(Boolean).join(' · ');
+const frente=P=>[P.edi,P.niv,P.sec,P.detS,P.det].filter(Boolean).join(' · ');
 function head(){
   $('stN').textContent=pad(S.num);$('pedT').textContent='Pedido '+pad(S.num);
   $('datS').textContent=[S.sol&&S.sol.replace(/ \(.*\)$/,''),[S.niv,S.sec].filter(Boolean).join(' ')].filter(Boolean).join(' · ')||'Completa solicitante y frente';
@@ -309,7 +313,7 @@ function msg(P){
     if(x.com)L.push('   Obs.: '+x.com);
   });
   L.push('','Total: '+P.items.length+' ítem'+(P.items.length===1?'':'s'));
-  if(P.obs)L.push('Observaciones: '+P.obs);
+  {const o=[P.obsS,P.obs].filter(Boolean).join(' – ');if(o)L.push('Observaciones: '+o)}
   return L.join('\n');
 }
 const waUrl=P=>'https://wa.me/'+String(S.tel||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg(P));
@@ -333,7 +337,7 @@ $('bNew').addEventListener('click',()=>{
 });
 
 // ---- registro y envío
-const snap=()=>({num:S.num,sol:S.sol,edi:S.edi,niv:S.niv,sec:S.sec,det:S.det,fase:S.fase,fec:S.fec,obra:S.obra,obs:S.obs,items:S.items.map(x=>({cod:x.cod,desc:x.desc,qty:fmtQ(x.qty),und:x.und,fase:x.fase||S.fase,pri:x.pri||'Media',com:x.com}))});
+const snap=()=>({num:S.num,sol:S.sol,edi:S.edi,niv:S.niv,sec:S.sec,det:[S.detS,S.det].filter(Boolean).join(' – '),detS:'',fase:S.fase,fec:S.fec,obra:S.obra,obs:[S.obsS,S.obs].filter(Boolean).join(' – '),items:S.items.map(x=>({cod:x.cod,desc:x.desc,qty:fmtQ(x.qty),und:x.und,fase:x.fase||S.fase,pri:x.pri||'Media',com:x.com}))});
 let HIST=LS.get('pg-hist',[]);
 async function api(params,body){
   const u=CFG.api+(params?'?'+new URLSearchParams(params):'');
@@ -355,7 +359,7 @@ $('wa').addEventListener('click',async e=>{
   }catch(err){sending=false;$('wa').textContent='Registrar y enviar por WhatsApp';toast('No se pudo registrar (sin conexión). Intenta de nuevo.');return}
   P.reg=new Date().toISOString();P.estado='SOLICITADO';
   HIST=[P,...HIST].slice(0,50);LS.set('pg-hist',HIST);
-  S.items=[];S.obs='';S.obra='';S.fec=today();$('fObs').value='';$('fObra').value='';$('fFec').value=S.fec;$('fNum').value=S.num;
+  S.items=[];S.obs='';S.obsS='';$('fObsS').value='';S.obra='';S.fec=today();$('fObs').value='';$('fObra').value='';$('fFec').value=S.fec;$('fNum').value=S.num;
   save();head();render();search();showHist();
   sending=false;$('wa').textContent='Registrar y enviar por WhatsApp';
   toast('Pedido '+pad(P.num)+' registrado');
