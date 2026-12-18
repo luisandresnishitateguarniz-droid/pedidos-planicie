@@ -116,7 +116,7 @@ const W = 1536, H = 1024;
 const RED = '#680a0b';
 const F = [
   {id:'area', g:'Encabezado', l:'Área / Gerencia', r:[326,288,578,320], bg:'#f3f0eb', c:'#173a2c', fs:19, w:700, a:'left'},
-  {id:'lider', g:'Encabezado', l:'Líder', r:[724,288,1004,320], bg:'#f3f0eb', c:'#173a2c', fs:19, w:700, a:'left'},
+  {id:'lider', g:'Encabezado', l:'Líder', r:[724,288,1046,320], bg:'#f3f0eb', c:'#173a2c', fs:19, w:700, a:'left'},
   {id:'periodo', g:'Encabezado', l:'Periodo', r:[1198,289,1446,321], bg:'#f5f0ea', c:'#173a2c', fs:18, w:600, a:'left', def:'ENERO – DICIEMBRE 2026'},
   {id:'logro', g:'01 Balance 2026', l:'Logro destacado', h:'¿Qué resultado concreto conseguimos?', r:[104,496,412,591], bg:'#f7efec', c:'#3b2323', fs:17, w:500, a:'center'},
   {id:'desafio', g:'01 Balance 2026', l:'Desafío principal', h:'¿Qué dificultad impactó más?', r:[456,539,752,589], bg:'#f0f2f1', c:'#1c2e40', fs:16, w:500, a:'center'},
@@ -129,7 +129,7 @@ const F = [
   {id:'indicador', g:'Compromiso 2027', l:'Indicador', r:[258,947,392,990], bg:RED, c:'#ffffff', fs:15, w:600, a:'left'},
   {id:'meta', g:'Compromiso 2027', l:'Meta', r:[478,947,588,990], bg:RED, c:'#ffffff', fs:15, w:600, a:'left'},
   {id:'plazo', g:'Compromiso 2027', l:'Plazo', r:[674,947,794,990], bg:RED, c:'#ffffff', fs:15, w:600, a:'left'},
-  {id:'responsable', g:'Compromiso 2027', l:'Responsable', r:[880,947,1046,990], bg:RED, c:'#ffffff', fs:15, w:600, a:'left'},
+  {id:'responsable', g:'Compromiso 2027', l:'Responsable', r:[880,945,1054,992], bg:RED, c:'#ffffff', fs:15, w:600, a:'left'},
   {id:'apoyo', g:'Compromiso 2027', l:'Apoyo requerido de otras áreas', r:[1144,955,1338,992], bg:RED, c:'#ffffff', fs:14, w:600, a:'left'}
 ];
 const MINFS = 9, LH = 1.15, KEY = 'mc-infografia-navidad-2026';
@@ -296,17 +296,17 @@ $('saveJson').addEventListener('click', async () => {
 
 // Ficha inicial: Proyecto Planicie del Golf
 const SEED = {
-  area: 'Proyecto Planicie del Golf', lider: 'Eduardo Torres', periodo: 'ENERO – DICIEMBRE 2026',
+  area: 'Proyecto Planicie del Golf', lider: 'Ing. Yosip Eduardo Torres Manotupa', periodo: 'ENERO – DICIEMBRE 2026',
   logro: 'Cimentación separada del nivel freático, llegamos a la fundación y cerramos obras provisionales. En gestión: Plan de Calidad con procedimientos, protocolos y programa de control de calidad, y Plan SSOMA con PETS, IPERC y mapa de riesgos',
   desafio: 'Nivel freático alto en excavación y cimentación, con impacto en el plazo',
   aprendizaje: 'Anticipar la ingeniería y los estudios de suelo antes de excavar',
   oportunidad: 'Sectorizar el casco y planificar por frentes para acelerar el avance',
   mantener: 'Control de calidad con protocolos y liberaciones por frente',
-  cambiar: 'Coordinación tardía entre ingeniería, logística y obra',
+  cambiar: 'Coordinación tardía entre Oficina Técnica, logística y campo',
   empezar: 'Vaciados sectorizados con bomba pluma y bomba estacionaria',
   compromiso: 'Entregar el edificio Inspira al 100% y el 50% del edificio Ilumina',
   indicador: '% de avance físico', meta: '100% Inspira · 50% Ilumina', plazo: 'Diciembre 2027',
-  responsable: 'Eduardo Torres, Residente de Obra', apoyo: 'Logística, Ingeniería, Calidad y SSOMA'
+  responsable: 'Ing. Yosip Eduardo Torres Manotupa, Residente de Obra', apoyo: 'Oficina Técnica, Ingeniería de Campo, Calidad y SSOMA'
 };
 // Inicio
 const start = data => {
@@ -318,6 +318,7 @@ const start = data => {
   if (!s.m2) { s.fichas.forEach(x => { if (x.logro === 'Cimentación separada del nivel freático, llegamos a la fundación y cerramos obras provisionales. Plan de calidad, procedimientos y protocolos culminados') x.logro = SEED.logro; }); s.m2 = 1; }
   if (!s.m3) { s.fichas.forEach(x => { if (x.logro === 'Cimentación separada del nivel freático, llegamos a la fundación y cerramos obras provisionales. En gestión: Plan de Calidad con procedimientos y protocolos, y Plan SSOMA con sus PETS') x.logro = SEED.logro; }); s.m3 = 1; }
   if (!s.m4) { s.fichas.forEach(x => { if (x.logro === 'Cimentación separada del nivel freático, llegamos a la fundación y cerramos obras provisionales. En gestión: Plan de Calidad con procedimientos y protocolos, y Plan SSOMA con PETS, IPERC y mapa de riesgos') x.logro = SEED.logro; }); s.m4 = 1; }
+  if (!s.m5) { const M = {lider:'Eduardo Torres', responsable:'Eduardo Torres, Residente de Obra', apoyo:'Logística, Ingeniería, Calidad y SSOMA', cambiar:'Coordinación tardía entre ingeniería, logística y obra'}; s.fichas.forEach(x => { if (x.area === SEED.area) for (const k in M) if (x[k] === M[k]) x[k] = SEED[k]; }); s.m5 = 1; }
   state = s; save(); render();
   new ResizeObserver(fitAll).observe(stage);
   document.fonts.ready.then(fitAll);
