@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Infografía navideña 2026–2027</title>
-<meta name="claude:search" content="Editor de una infografía navideña corporativa de balance anual por área: se escriben el área, el líder, el logro, el desafío, el aprendizaje, la oportunidad de mejora, qué mantener, cambiar y empezar, y el compromiso del próximo año. Los textos se ven sobre el diseño original verde, rojo y dorado y se descarga como imagen PNG. Guarda varias fichas, una por área.">
+<title>Infografía RSS 2026–2027</title>
+<meta name="claude:search" content="Editor de una infografía corporativa de balance anual por área con fondo de obra de ingeniería civil (grúa, casco, planos, estación total): se escriben el área, el líder, el logro, el desafío, el aprendizaje, la oportunidad de mejora, qué mantener, cambiar y empezar, el compromiso del próximo año y los nombres del equipo staff por cargo. Se descarga como imagen PNG y guarda varias fichas, una por área.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f3d2b">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -32,7 +32,7 @@ button.main:hover{background:#e6bb57}
 select{background:#fff;color:#1c2a22;border:1px solid var(--gold);max-width:260px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 main{max-width:1280px;margin:auto;padding:16px}
-.stage{position:relative;container-type:inline-size;aspect-ratio:1536/1024;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.25);background:#0f3d2b}
+.stage{position:relative;container-type:inline-size;aspect-ratio:1536/1224;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.25);background:#0f3d2b}
 .stage img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;pointer-events:none}
 .f{position:absolute;display:flex;align-items:center;border-radius:calc(8 * 100cqw / 1536);cursor:text}
 .f textarea{all:unset;display:block;width:100%;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.15;padding:0 calc(6 * 100cqw / 1536);font-family:Montserrat,system-ui,sans-serif;color:inherit;cursor:text}
@@ -68,7 +68,7 @@ label span{font-weight:500;color:var(--mute)}
 </head>
 <body>
 <header><div class="bar">
-  <img class="logo" src="logo-mc.png" alt="MC Desarrolladora Inmobiliaria" onerror="this.remove()"><h1>Infografía navideña 2026–2027<small>MC Desarrolladora Inmobiliaria · Balance y compromisos por área</small></h1>
+  <img class="logo" src="logo-mc.png" alt="MC Desarrolladora Inmobiliaria" onerror="this.remove()"><h1>Infografía RSS 2026–2027<small>MC Desarrolladora Inmobiliaria · Balance, compromisos y equipo staff</small></h1>
   <select id="pick" aria-label="Ficha de área"></select>
   <button id="nuevo" type="button">Nueva ficha</button>
   <button id="dup" type="button">Duplicar</button>
@@ -77,7 +77,7 @@ label span{font-weight:500;color:var(--mute)}
   <button id="png" class="main" type="button">Descargar PNG</button>
 </div></header>
 <main>
-  <div class="stage" id="stage"><img id="bg" src="bg.jpg" alt="Infografía navideña: 2026 lo que construimos, 2027 lo que transformamos"></div>
+  <div class="stage" id="stage"><img id="bg" src="bg-obra.jpg" alt="Infografía RSS 2026: lo que construimos, 2027 lo que transformamos, con fondo de obra y equipo staff"></div>
   <p class="hint">Haz clic sobre cualquier espacio en blanco de la infografía para escribir, o usa los campos de abajo. El texto se ajusta solo al tamaño de cada recuadro. Cada área se guarda como una ficha en este navegador.</p>
   <div class="cols" id="form"></div>
 </main>
@@ -112,25 +112,31 @@ label span{font-weight:500;color:var(--mute)}
 <script>
 {
 // Coordenadas en píxeles de la imagen original (1536 × 1024)
-const W = 1536, H = 1024;
+const W = 1536, H = 1224;
 const RED = '#680a0b';
 const F = [
-  {id:'area', g:'Encabezado', l:'Área / Gerencia', r:[326,288,578,320], bg:'#f3f0eb', c:'#173a2c', fs:19, w:700, a:'left'},
-  {id:'lider', g:'Encabezado', l:'Líder', r:[724,288,1046,320], bg:'#f3f0eb', c:'#173a2c', fs:19, w:700, a:'left'},
-  {id:'periodo', g:'Encabezado', l:'Periodo', r:[1198,289,1446,321], bg:'#f5f0ea', c:'#173a2c', fs:18, w:600, a:'left', def:'ENERO – DICIEMBRE 2026'},
-  {id:'logro', g:'01 Balance 2026', l:'Logro destacado', h:'¿Qué resultado concreto conseguimos?', r:[104,496,412,591], bg:'#f7efec', c:'#3b2323', fs:17, w:500, a:'center'},
-  {id:'desafio', g:'01 Balance 2026', l:'Desafío principal', h:'¿Qué dificultad impactó más?', r:[456,539,752,589], bg:'#f0f2f1', c:'#1c2e40', fs:16, w:500, a:'center'},
-  {id:'aprendizaje', g:'01 Balance 2026', l:'Aprendizaje clave', h:'¿Qué aprendimos y qué haríamos distinto?', r:[802,539,1096,589], bg:'#f1f2ed', c:'#1e3a24', fs:16, w:500, a:'center'},
-  {id:'oportunidad', g:'01 Balance 2026', l:'Oportunidad de mejora', h:'¿Qué debemos mejorar prioritariamente?', r:[1144,539,1438,589], bg:'#f8f1e9', c:'#4a3311', fs:16, w:500, a:'center'},
-  {id:'mantener', g:'Del aprendizaje a la acción', l:'Mantener', h:'¿Qué práctica nos da buenos resultados?', r:[190,753,562,791], bg:'#f9f6ef', c:'#1e3a24', fs:16, w:500, a:'center'},
-  {id:'cambiar', g:'Del aprendizaje a la acción', l:'Cambiar', h:'¿Qué debemos corregir o dejar atrás?', r:[618,753,996,791], bg:'#faf5f1', c:'#4a1515', fs:16, w:500, a:'center'},
-  {id:'empezar', g:'Del aprendizaje a la acción', l:'Empezar', h:'¿Qué nueva acción debemos implementar?', r:[1054,753,1434,791], bg:'#f9f6ef', c:'#1e3a24', fs:16, w:500, a:'center'},
-  {id:'compromiso', g:'Compromiso 2027', l:'Compromiso / entregable prioritario', r:[668,845,1336,893], bg:'#f8e7df', c:'#4a1515', fs:19, w:600, a:'center'},
-  {id:'indicador', g:'Compromiso 2027', l:'Indicador', r:[258,947,392,990], bg:RED, c:'#ffffff', fs:15, w:600, a:'left'},
-  {id:'meta', g:'Compromiso 2027', l:'Meta', r:[478,947,588,990], bg:RED, c:'#ffffff', fs:15, w:600, a:'left'},
-  {id:'plazo', g:'Compromiso 2027', l:'Plazo', r:[674,947,794,990], bg:RED, c:'#ffffff', fs:15, w:600, a:'left'},
-  {id:'responsable', g:'Compromiso 2027', l:'Responsable', r:[880,945,1054,992], bg:RED, c:'#ffffff', fs:15, w:600, a:'left'},
-  {id:'apoyo', g:'Compromiso 2027', l:'Apoyo requerido de otras áreas', r:[1144,955,1338,992], bg:RED, c:'#ffffff', fs:14, w:600, a:'left'}
+  {id:'area', g:'Encabezado', l:'Área / Gerencia', r:[326,288,578,320], bg:'transparent', c:'#173a2c', fs:19, w:700, a:'left'},
+  {id:'lider', g:'Encabezado', l:'Líder', r:[724,288,1046,320], bg:'transparent', c:'#173a2c', fs:19, w:700, a:'left'},
+  {id:'periodo', g:'Encabezado', l:'Periodo', r:[1198,289,1446,321], bg:'transparent', c:'#173a2c', fs:18, w:600, a:'left', def:'ENERO – DICIEMBRE 2026'},
+  {id:'logro', g:'01 Balance 2026', l:'Logro destacado', h:'¿Qué resultado concreto conseguimos?', r:[104,496,412,591], bg:'transparent', c:'#3b2323', fs:17, w:500, a:'center'},
+  {id:'desafio', g:'01 Balance 2026', l:'Desafío principal', h:'¿Qué dificultad impactó más?', r:[456,539,752,589], bg:'transparent', c:'#1c2e40', fs:16, w:500, a:'center'},
+  {id:'aprendizaje', g:'01 Balance 2026', l:'Aprendizaje clave', h:'¿Qué aprendimos y qué haríamos distinto?', r:[802,539,1096,589], bg:'transparent', c:'#1e3a24', fs:16, w:500, a:'center'},
+  {id:'oportunidad', g:'01 Balance 2026', l:'Oportunidad de mejora', h:'¿Qué debemos mejorar prioritariamente?', r:[1144,539,1438,589], bg:'transparent', c:'#4a3311', fs:16, w:500, a:'center'},
+  {id:'mantener', g:'Del aprendizaje a la acción', l:'Mantener', h:'¿Qué práctica nos da buenos resultados?', r:[190,753,562,791], bg:'transparent', c:'#1e3a24', fs:16, w:500, a:'center'},
+  {id:'cambiar', g:'Del aprendizaje a la acción', l:'Cambiar', h:'¿Qué debemos corregir o dejar atrás?', r:[618,753,996,791], bg:'transparent', c:'#4a1515', fs:16, w:500, a:'center'},
+  {id:'empezar', g:'Del aprendizaje a la acción', l:'Empezar', h:'¿Qué nueva acción debemos implementar?', r:[1054,753,1434,791], bg:'transparent', c:'#1e3a24', fs:16, w:500, a:'center'},
+  {id:'compromiso', g:'Compromiso 2027', l:'Compromiso / entregable prioritario', r:[668,845,1336,893], bg:'transparent', c:'#0c2a4d', fs:19, w:600, a:'center'},
+  {id:'indicador', g:'Compromiso 2027', l:'Indicador', r:[258,947,392,990], bg:'transparent', c:'#ffffff', fs:15, w:600, a:'left'},
+  {id:'meta', g:'Compromiso 2027', l:'Meta', r:[478,947,588,990], bg:'transparent', c:'#ffffff', fs:15, w:600, a:'left'},
+  {id:'plazo', g:'Compromiso 2027', l:'Plazo', r:[674,947,794,990], bg:'transparent', c:'#ffffff', fs:15, w:600, a:'left'},
+  {id:'responsable', g:'Compromiso 2027', l:'Responsable', r:[880,945,1054,992], bg:'transparent', c:'#ffffff', fs:15, w:600, a:'left'},
+  {id:'apoyo', g:'Compromiso 2027', l:'Apoyo requerido de otras áreas', r:[1144,955,1338,992], bg:'transparent', c:'#ffffff', fs:14, w:600, a:'left'},
+  {id:'st_gp', g:'Equipo staff', l:'Gerente de Proyecto', r:[44, 1158, 260, 1204], bg:'transparent', c:'#ffffff', fs:16, w:700, a:'center'},
+  {id:'st_rs', g:'Equipo staff', l:'Residente de Obra', r:[290, 1158, 507, 1204], bg:'transparent', c:'#ffffff', fs:16, w:700, a:'center'},
+  {id:'st_ic', g:'Equipo staff', l:'Ingeniero de Campo', r:[537, 1158, 753, 1204], bg:'transparent', c:'#ffffff', fs:16, w:700, a:'center'},
+  {id:'st_es', g:'Equipo staff', l:'Ingeniero SSOMA', r:[783, 1158, 999, 1204], bg:'transparent', c:'#ffffff', fs:16, w:700, a:'center'},
+  {id:'st_sc', g:'Equipo staff', l:'Ingeniero de Calidad', r:[1029, 1158, 1246, 1204], bg:'transparent', c:'#ffffff', fs:16, w:700, a:'center'},
+  {id:'st_ot', g:'Equipo staff', l:'Ingeniero OT', r:[1276, 1158, 1492, 1204], bg:'transparent', c:'#ffffff', fs:16, w:700, a:'center'}
 ];
 const MINFS = 9, LH = 1.15, KEY = 'mc-infografia-navidad-2026';
 const $ = i => document.getElementById(i);
@@ -235,8 +241,7 @@ const wrap = (ctx, text, maxW) => {
 };
 const drawField = (ctx, f, text) => {
   const [x0,y0,x1,y1] = f.r, w = x1 - x0, h = y1 - y0, pad = 6, rad = 8;
-  ctx.fillStyle = f.bg;
-  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y0, w, h, rad) : ctx.rect(x0, y0, w, h); ctx.fill();
+  if (f.bg !== 'transparent') { ctx.fillStyle = f.bg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y0, w, h, rad) : ctx.rect(x0, y0, w, h); ctx.fill(); }
   let fs = f.fs, lines;
   for (;;) {
     ctx.font = `${f.w} ${fs}px Montserrat, sans-serif`;
@@ -262,7 +267,7 @@ const makePng = async () => {
   F.forEach(f => { const t = (d[f.id] || '').trim(); if (t) drawField(ctx, f, t); });
   return new Promise(r => cv.toBlob(r, 'image/png'));
 };
-const fname = ext => 'Infografia navidena 2026-2027' + (cur().area ? ' - ' + cur().area.replace(/[\\/:*?"<>|]/g, '').trim() : '') + '.' + ext;
+const fname = ext => 'Infografia RSS 2026-2027' + (cur().area ? ' - ' + cur().area.replace(/[\\/:*?"<>|]/g, '').trim() : '') + '.' + ext;
 
 let dl = null;
 try { window.claude?.use?.('downloads').then(x => dl = x).catch(() => {}); } catch (e) {}
@@ -290,7 +295,7 @@ $('png').addEventListener('click', async () => {
   img.src = URL.createObjectURL(blob); $('dlgImg').classList.add('open');
 });
 $('saveJson').addEventListener('click', async () => {
-  const r = await saveFile('Fichas infografia navidena.json', new Blob([JSON.stringify(state.fichas, null, 1)], {type: 'application/json'}));
+  const r = await saveFile('Fichas infografia RSS.json', new Blob([JSON.stringify(state.fichas, null, 1)], {type: 'application/json'}));
   if (r === 'fail') toast('Usa Copiar para guardar los datos'); else if (r === 'ok') toast('Datos guardados');
 });
 
@@ -306,7 +311,9 @@ const SEED = {
   empezar: 'Vaciados sectorizados con bomba pluma y bomba estacionaria',
   compromiso: 'Entregar el edificio Inspira al 100% y el 50% del edificio Ilumina',
   indicador: '% de avance físico', meta: '100% Inspira · 50% Ilumina', plazo: 'Diciembre 2027',
-  responsable: 'Ing. Yosip Eduardo Torres Manotupa, Residente de Obra', apoyo: 'Oficina Técnica, Ingeniería de Campo, Calidad y SSOMA'
+  responsable: 'Ing. Yosip Torres Manotupa, Residente de Obra', apoyo: 'Oficina Técnica, Ingeniería de Campo, Calidad y SSOMA',
+  st_gp: 'Ing. Juan Julio Castillo Paredes', st_rs: 'Ing. Yosip Eduardo Torres Manotupa', st_ic: 'Ing. Daniel Leoncio Lozano Guillen',
+  st_es: 'Ing. Tamara Vela Arevalo', st_sc: 'Ing. Luis Andrés Nishitate Guarniz', st_ot: 'Ing. Stefanny Quiroga Valdivia'
 };
 // Inicio
 const start = data => {
@@ -319,6 +326,8 @@ const start = data => {
   if (!s.m3) { s.fichas.forEach(x => { if (x.logro === 'Cimentación separada del nivel freático, llegamos a la fundación y cerramos obras provisionales. En gestión: Plan de Calidad con procedimientos y protocolos, y Plan SSOMA con sus PETS') x.logro = SEED.logro; }); s.m3 = 1; }
   if (!s.m4) { s.fichas.forEach(x => { if (x.logro === 'Cimentación separada del nivel freático, llegamos a la fundación y cerramos obras provisionales. En gestión: Plan de Calidad con procedimientos y protocolos, y Plan SSOMA con PETS, IPERC y mapa de riesgos') x.logro = SEED.logro; }); s.m4 = 1; }
   if (!s.m5) { const M = {lider:'Eduardo Torres', responsable:'Eduardo Torres, Residente de Obra', apoyo:'Logística, Ingeniería, Calidad y SSOMA', cambiar:'Coordinación tardía entre ingeniería, logística y obra'}; s.fichas.forEach(x => { if (x.area === SEED.area) for (const k in M) if (x[k] === M[k]) x[k] = SEED[k]; }); s.m5 = 1; }
+  if (!s.m6) { s.fichas.forEach(x => { F.forEach(f => { if (typeof x[f.id] !== 'string') x[f.id] = x.area === SEED.area ? (SEED[f.id] || '') : ''; }); }); s.m6 = 1; }
+  if (!s.m7) { s.fichas.forEach(x => { if (x.responsable === 'Ing. Yosip Eduardo Torres Manotupa, Residente de Obra') x.responsable = SEED.responsable; }); s.m7 = 1; }
   state = s; save(); render();
   new ResizeObserver(fitAll).observe(stage);
   document.fonts.ready.then(fitAll);
