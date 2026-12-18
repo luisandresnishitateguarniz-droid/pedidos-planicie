@@ -297,7 +297,7 @@ $('saveJson').addEventListener('click', async () => {
 // Ficha inicial: Proyecto Planicie del Golf
 const SEED = {
   area: 'Proyecto Planicie del Golf', lider: 'Eduardo Torres', periodo: 'ENERO – DICIEMBRE 2026',
-  logro: 'Cimentación separada del nivel freático, llegamos a la fundación y cerramos obras provisionales. En gestión: Plan de Calidad con procedimientos y protocolos, y Plan SSOMA con sus PETS',
+  logro: 'Cimentación separada del nivel freático, llegamos a la fundación y cerramos obras provisionales. En gestión: Plan de Calidad con procedimientos y protocolos, y Plan SSOMA con PETS, IPERC y mapa de riesgos',
   desafio: 'Nivel freático alto en excavación y cimentación, con impacto en el plazo',
   aprendizaje: 'Anticipar la ingeniería y los estudios de suelo antes de excavar',
   oportunidad: 'Sectorizar el casco y planificar por frentes para acelerar el avance',
@@ -316,6 +316,7 @@ const start = data => {
   // Actualiza la ficha inicial ya guardada con el líder y responsable
   if (!s.m1) { s.fichas.forEach(x => { if (x.area === SEED.area) { if (!x.lider) x.lider = SEED.lider; if (x.responsable === 'Gerente del Proyecto') x.responsable = SEED.responsable; } }); s.m1 = 1; }
   if (!s.m2) { s.fichas.forEach(x => { if (x.logro === 'Cimentación separada del nivel freático, llegamos a la fundación y cerramos obras provisionales. Plan de calidad, procedimientos y protocolos culminados') x.logro = SEED.logro; }); s.m2 = 1; }
+  if (!s.m3) { s.fichas.forEach(x => { if (x.logro === 'Cimentación separada del nivel freático, llegamos a la fundación y cerramos obras provisionales. En gestión: Plan de Calidad con procedimientos y protocolos, y Plan SSOMA con sus PETS') x.logro = SEED.logro; }); s.m3 = 1; }
   state = s; save(); render();
   new ResizeObserver(fitAll).observe(stage);
   document.fonts.ready.then(fitAll);
